@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Mieles e hidromiel artesanal de Las Melarias, en Junín de los Andes, Patagonia argentina.">
+  <meta name="theme-color" content="#fbf7ee">
+  <title>Las Melarias | Mieles de Junín de los Andes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header class="header">
+    <a class="brand" href="#inicio">
+      <img class="brand-logo" src="assets/logo.jpeg" alt="">
+      <span>LAS MELARIAS</span>
+    </a>
+    <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menú" aria-controls="navbar"
+      aria-expanded="false">☰</button>
+    <nav class="navbar" id="navbar" aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a><a href="#productos">Productos</a><a href="#nosotros">Nosotros</a><a
+        href="#contacto">Contacto</a>
+    </nav>
+    <a class="header-cta" href="https://www.instagram.com/lasmelarias/" target="_blank" rel="noopener">Instagram ↗</a>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="hero-copy">
+        <span class="eyebrow">DESDE JUNÍN DE LOS ANDES · PATAGONIA</span>
+        <h1>La naturaleza<br>en su versión más <em>dulce.</em></h1>
+        <p>Mieles e hidromiel artesanal para disfrutar los sabores de nuestra tierra. Conocé las variedades de Las
+          Melarias.</p>
+        <a class="button button-dark" href="#productos">Ver productos <span>↓</span></a>
+      </div>
+      <svg class="hero-bee" viewBox="0 0 100 80" aria-hidden="true">
+        <ellipse cx="42" cy="21" rx="14" ry="9" transform="rotate(-35 42 21)" />
+        <ellipse cx="62" cy="21" rx="14" ry="9" transform="rotate(35 62 21)" />
+        <ellipse class="bee-body" cx="52" cy="46" rx="25" ry="17" />
+        <path class="bee-stripe" d="M43 31c-5 9-5 21 0 30M57 30c5 10 5 22 0 32" />
+        <circle cx="78" cy="44" r="2" />
+        <path class="bee-line" d="m75 34 8-7m-2 12 10-2" />
+      </svg>
+      <div class="hero-photo">
+        <img src="assets/miel-natural-kilo.jpeg" alt="Frasco de miel natural Las Melarias de 1 kilo">
+        <div class="round-stamp"><span>HECHO CON</span><strong>AMOR</strong><small>EN LA PATAGONIA</small></div>
+      </div>
+      <div class="hero-note">MIEL E HIDROMIEL ARTESANAL <span>✳</span></div>
+    </section>
+
+    <section class="intro-strip">
+      <span aria-hidden="true">✳</span>
+      <p>De Junín de los Andes a tu mesa.</p>
+      <span aria-hidden="true">✳</span>
+    </section>
+
+    <section class="products section" id="productos">
+      <div class="section-heading">
+        <span class="eyebrow">NUESTROS PRODUCTOS</span>
+        <h2>Encontrá tu favorito.</h2>
+        <p>Elegí tu sabor favorito y escribinos para hacer tu pedido.</p>
+      </div>
+
+      <div class="category-heading"><span>01</span>
+        <h3>Hidromiel · 500 ml</h3><i></i>
+      </div>
+      <div class="product-grid three">
+        <article class="product-card">
+          <div class="product-image"><img src="assets/hidromiel-frambuesa.jpeg"
+              alt="Botella Las Melarias de hidromiel de frambuesa"></div>
+          <div class="product-info"><span class="product-type">HIDROMIEL</span>
+            <h4>Frambuesa</h4>
+            <p>Botella de 500 ml</p>
+            <div class="product-bottom"><strong>$8.000</strong><a href="#contacto">Consultar ↗</a></div>
+          </div>
+        </article>
+        <article class="product-card">
+          <div class="product-image"><img src="assets/hidromiel-naranja.jpeg"
+              alt="Botella Las Melarias de hidromiel de naranja"></div>
+          <div class="product-info"><span class="product-type">HIDROMIEL</span>
+            <h4>Naranja</h4>
+            <p>Botella de 500 ml</p>
+            <div class="product-bottom"><strong>$8.000</strong><a href="#contacto">Consultar ↗</a></div>
+          </div>
+        </article>
+        <article class="product-card">
+          <div class="product-image"><img src="assets/hidromiel-cereza.jpg"
+              alt="Botella Las Melarias de hidromiel de cereza"></div>
+          <div class="product-info"><span class="product-type">HIDROMIEL</span>
+            <h4>Cereza</h4>
+            <p>Botella de 500 ml</p>
+            <div class="product-bottom"><strong>$8.000</strong><a href="#contacto">Consultar ↗</a></div>
+          </div>
+        </article>
+      </div>
+
+      <div class="category-heading second"><span>02</span>
+        <h3>Miel</h3><i></i>
+      </div>
+      <div class="product-grid three">
+        <article class="product-card">
+          <div class="product-image"><img src="assets/miel-natural-500g.jpeg"
+              alt="Frasco Las Melarias de miel natural de 500 gramos"></div>
+          <div class="product-info"><span class="product-type">MIEL NATURAL</span>
+            <h4>Miel natural</h4>
+            <p>Frasco de 500 g</p>
+            <div class="product-bottom"><strong>$10.000</strong><a href="#contacto">Consultar ↗</a></div>
+          </div>
+        </article>
+        <article class="product-card">
+          <div class="product-image"><img src="assets/miel-natural-kilo.jpeg"
+              alt="Miel natural Las Melarias, presentación de 1000 gramos"></div>
+          <div class="product-info"><span class="product-type">MIEL NATURAL</span>
+            <h4>Miel natural</h4>
+            <p>Frasco de 1.000 g</p>
+            <div class="product-bottom"><strong>$15.000</strong><a href="#contacto">Consultar ↗</a></div>
+          </div>
+        </article>
+        <article class="product-card">
+          <div class="product-image"><img src="assets/miel-frutos-secos.jpeg"
+              alt="Frasco Las Melarias de miel con frutos secos de 500 gramos"></div>
+          <div class="product-info"><span class="product-type">MIEL CON FRUTOS SECOS</span>
+            <h4>Miel con frutos secos</h4>
+            <p>Frasco de 500 g</p>
+            <div class="product-bottom"><strong>$13.000</strong><a href="#contacto">Consultar ↗</a></div>
+          </div>
+        </article>
+      </div>
+      <p class="price-note">Precios expresados en pesos argentinos.</p>
+    </section>
+
+    <section class="story" id="nosotros">
+      <div class="story-image"><img src="assets/miel-frutos-secos.jpeg"
+          alt="Detalle del frasco de miel con frutos secos Las Melarias"></div>
+      <div class="story-copy">
+        <span class="eyebrow">LAS MELARIAS</span>
+        <h2>Un poquito de<br><em>Patagonia</em> en cada frasco.</h2>
+        <p>Somos Las Melarias, un emprendimiento de Junín de los Andes. Elaboramos miel e hidromiel artesanal para
+          compartir sabores ricos, nobles y bien nuestros.</p>
+        <p>Encontrá miel natural, miel con frutos secos e hidromiel en sabores frutales.</p>
+        <a class="text-link" href="https://www.instagram.com/lasmelarias/" target="_blank" rel="noopener">Seguinos en
+          Instagram ↗</a>
+      </div>
+    </section>
+
+    <section class="contact section" id="contacto">
+      <span class="eyebrow">HACÉ TU PEDIDO</span>
+      <h2>¿Cuál va a ser<br>tu <em>favorito?</em></h2>
+      <p>Escribinos por Instagram para consultar disponibilidad y coordinar tu pedido.</p>
+      <a class="button button-dark" href="https://www.instagram.com/lasmelarias/" target="_blank"
+        rel="noopener">Contactar a Las Melarias ↗</a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a class="brand footer-brand" href="#inicio"><span class="brand-mark">🐝</span><span>LAS MELARIAS</span></a>
+    <p>Miel natural · Frutos secos · Hidromiel</p>
+    <a href="https://www.instagram.com/lasmelarias/" target="_blank" rel="noopener">@lasmelarias</a>
+    <small>© 2026 Las Melarias. Todos los derechos reservados.</small>
+  </footer>
+  <script src="script.js"></script>
+</body>
+
+</html>
