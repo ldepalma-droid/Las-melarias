@@ -357,32 +357,49 @@ button:focus-visible {
 .cart-trigger {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 14px;
-  border: 1px solid var(--line);
-  border-radius: 30px;
-  background: white;
+  justify-content: center;
+  gap: 5px;
+  min-width: 46px;
+  min-height: 46px;
+  padding: 6px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
   color: var(--ink);
   font: 600 12px "DM Sans", sans-serif;
   cursor: pointer;
-  transition: border-color .2s ease, background .2s ease;
+  transition: background .2s ease, transform .2s ease;
+  position: relative;
 }
 
 .cart-trigger:hover {
-  border-color: var(--honey);
   background: var(--paper);
+  transform: translateY(-1px);
+}
+
+.cart-icon {
+  width: 29px;
+  height: 29px;
+  fill: none;
+  stroke: var(--forest);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
 }
 
 .cart-count {
   display: inline-grid;
-  min-width: 22px;
-  height: 22px;
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 19px;
+  height: 19px;
   place-items: center;
   padding: 0 5px;
   border-radius: 50%;
-  background: var(--honey);
-  color: var(--ink);
-  font-size: 11px;
+  background: var(--forest);
+  color: white;
+  font-size: 10px;
 }
 
 .product-add,
@@ -395,18 +412,42 @@ button:focus-visible {
 }
 
 .product-add {
-  padding: 9px 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 6px 13px 6px 7px;
   border-radius: 24px;
-  background: var(--forest);
-  color: white;
+  background: #e7f0e2;
+  color: #355332;
   font-size: 11px;
   font-weight: 700;
-  transition: background .2s ease, transform .2s ease;
+  transition: background .2s ease, color .2s ease, transform .2s ease;
 }
 
 .product-add:hover {
-  background: var(--ink);
+  background: var(--forest);
+  color: white;
   transform: translateY(-1px);
+}
+
+.add-icon {
+  display: inline-grid;
+  width: 27px;
+  height: 27px;
+  place-items: center;
+  border-radius: 50%;
+  background: #4c8443;
+  color: white;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.product-add:hover .add-icon {
+  background: white;
+  color: var(--forest);
 }
 
 .sr-only {
@@ -645,9 +686,19 @@ button:focus-visible {
 
 @media (max-width: 650px) {
   .cart-trigger {
-    gap: 5px;
-    padding: 8px 10px;
-    font-size: 11px;
+    min-width: 42px;
+    min-height: 42px;
+    margin-left: 4px;
+  }
+
+  .cart-icon {
+    width: 27px;
+    height: 27px;
+  }
+
+  .cart-count {
+    top: -1px;
+    right: -1px;
   }
 
   .cart-dialog {
