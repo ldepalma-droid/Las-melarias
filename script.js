@@ -118,6 +118,11 @@ function buildOrderMessage() {
   ].join("\n");
 }
 
+function buildWhatsappUrl() {
+  const phone = "5491153880618";
+  return `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(buildOrderMessage())}`;
+}
+
 async function copyOrderMessage(message) {
   if (navigator.clipboard?.writeText) {
     try {
@@ -213,12 +218,6 @@ function renderCart() {
   const entries = Object.entries(cart);
   const itemCount = getItemCount();
   const subtotal = currency.format(getSubtotal());
-  const whatsappUrl = new URL("https://wa.me/5491153880618");
-  if (entries.length > 0) {
-    whatsappUrl.searchParams.set("text", buildOrderMessage());
-  } else {
-    whatsappUrl.searchParams.delete("text");
-  }
 
   document.getElementById("cart-count").textContent = itemCount;
   cartTrigger.setAttribute("aria-label", `Abrir carrito, ${itemCount} ${itemCount === 1 ? "producto" : "productos"}`);
@@ -226,7 +225,9 @@ function renderCart() {
   document.getElementById("go-to-checkout").disabled = entries.length === 0;
   document.getElementById("cart-subtotal").textContent = subtotal;
   document.getElementById("checkout-subtotal").textContent = subtotal;
-  checkoutWhatsapp.href = whatsappUrl.toString();
+  checkoutWhatsapp.href = entries.length > 0
+    ? buildWhatsappUrl()
+    : "https://api.whatsapp.com/send?phone=5491153880618";
   cartItems.replaceChildren(...entries.map(([id, quantity]) => createCartItem(id, quantity, true)));
   checkoutItems.replaceChildren(...entries.map(([id, quantity]) => createCartItem(id, quantity, false)));
 }
@@ -281,6 +282,16 @@ document.getElementById("back-to-cart").addEventListener("click", () => {
   checkoutView.hidden = true;
   cartView.hidden = false;
   document.getElementById("go-to-checkout").focus();
+});
+
+checkoutWhatsapp.addEventListener("click", (event) => {
+  if (Object.keys(cart).length === 0) {
+    event.preventDefault();
+    checkoutMessageStatus.textContent = "El carrito está vacío. Agregá productos antes de consultar.";
+    return;
+  }
+
+  checkoutWhatsapp.href = buildWhatsappUrl();
 });
 
 checkoutContact.addEventListener("click", async () => {
