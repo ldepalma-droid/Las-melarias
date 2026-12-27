@@ -667,9 +667,35 @@ button:focus-visible {
   color: #966319;
 }
 
+.checkout-channel-prompt {
+  margin-top: 18px;
+  color: var(--brown);
+  font-size: 12px;
+}
+
+.checkout-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
 .checkout-contact {
+  min-height: 48px;
   justify-content: center;
-  margin-top: 20px;
+  padding: 14px 16px;
+  text-align: center;
+}
+
+.checkout-whatsapp {
+  background: #238b52;
+  color: white;
+  transition: background .2s ease, transform .2s ease;
+}
+
+.checkout-whatsapp:hover {
+  background: #176f40;
+  transform: translateY(-2px);
 }
 
 .checkout-message-status {
@@ -721,5 +747,10 @@ button:focus-visible {
 
   .checkout-quantity {
     grid-column: 2;
+  }
+
+  .checkout-actions {
+    grid-template-columns: 1fr;
+    gap: 9px;
   }
 }

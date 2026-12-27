@@ -43,6 +43,7 @@ const checkoutItems = document.getElementById("checkout-items");
 const cartView = document.getElementById("cart-view");
 const checkoutView = document.getElementById("checkout-view");
 const checkoutContact = document.getElementById("checkout-contact");
+const checkoutWhatsapp = document.getElementById("checkout-whatsapp");
 const checkoutMessageStatus = document.getElementById("checkout-message-status");
 let cart = loadCart();
 
@@ -212,6 +213,12 @@ function renderCart() {
   const entries = Object.entries(cart);
   const itemCount = getItemCount();
   const subtotal = currency.format(getSubtotal());
+  const whatsappUrl = new URL("https://wa.me/5491153880618");
+  if (entries.length > 0) {
+    whatsappUrl.searchParams.set("text", buildOrderMessage());
+  } else {
+    whatsappUrl.searchParams.delete("text");
+  }
 
   document.getElementById("cart-count").textContent = itemCount;
   cartTrigger.setAttribute("aria-label", `Abrir carrito, ${itemCount} ${itemCount === 1 ? "producto" : "productos"}`);
@@ -219,6 +226,7 @@ function renderCart() {
   document.getElementById("go-to-checkout").disabled = entries.length === 0;
   document.getElementById("cart-subtotal").textContent = subtotal;
   document.getElementById("checkout-subtotal").textContent = subtotal;
+  checkoutWhatsapp.href = whatsappUrl.toString();
   cartItems.replaceChildren(...entries.map(([id, quantity]) => createCartItem(id, quantity, true)));
   checkoutItems.replaceChildren(...entries.map(([id, quantity]) => createCartItem(id, quantity, false)));
 }
