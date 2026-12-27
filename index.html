@@ -29,6 +29,9 @@
         href="#contacto">Contacto</a>
     </nav>
     <a class="header-cta" href="https://www.instagram.com/lasmelarias/" target="_blank" rel="noopener">Instagram ↗</a>
+    <button class="cart-trigger" id="cart-trigger" type="button" aria-label="Abrir carrito, 0 productos">
+      <span>Carrito</span><span class="cart-count" id="cart-count" aria-hidden="true">0</span>
+    </button>
   </header>
 
   <main>
@@ -72,31 +75,34 @@
         <h3>Hidromiel · 500 ml</h3><i></i>
       </div>
       <div class="product-grid three">
-        <article class="product-card">
+        <article class="product-card" data-product-id="hidromiel-frambuesa" data-price="10000">
           <div class="product-image"><img src="assets/hidromiel-frambuesa.jpeg"
               alt="Botella Las Melarias de hidromiel de frambuesa"></div>
           <div class="product-info"><span class="product-type">HIDROMIEL</span>
             <h4>Frambuesa</h4>
             <p>Botella de 500 ml</p>
-            <div class="product-bottom"><strong>$10.000</strong><a href="#contacto">Consultar ↗</a></div>
+            <div class="product-bottom"><strong>$10.000</strong><button class="product-add" type="button"
+              aria-label="Agregar hidromiel de frambuesa al carrito">Agregar</button></div>
           </div>
         </article>
-        <article class="product-card">
+        <article class="product-card" data-product-id="hidromiel-naranja" data-price="10000">
           <div class="product-image"><img src="assets/hidromiel-naranja.jpeg"
               alt="Botella Las Melarias de hidromiel de naranja"></div>
           <div class="product-info"><span class="product-type">HIDROMIEL</span>
             <h4>Naranja</h4>
             <p>Botella de 500 ml</p>
-            <div class="product-bottom"><strong>$10.000</strong><a href="#contacto">Consultar ↗</a></div>
+            <div class="product-bottom"><strong>$10.000</strong><button class="product-add" type="button"
+              aria-label="Agregar hidromiel de naranja al carrito">Agregar</button></div>
           </div>
         </article>
-        <article class="product-card">
+        <article class="product-card" data-product-id="hidromiel-cereza" data-price="10000">
           <div class="product-image"><img src="assets/hidromiel-cereza.jpg"
               alt="Botella Las Melarias de hidromiel de cereza"></div>
           <div class="product-info"><span class="product-type">HIDROMIEL</span>
             <h4>Cereza</h4>
             <p>Botella de 500 ml</p>
-            <div class="product-bottom"><strong>$10.000</strong><a href="#contacto">Consultar ↗</a></div>
+            <div class="product-bottom"><strong>$10.000</strong><button class="product-add" type="button"
+              aria-label="Agregar hidromiel de cereza al carrito">Agregar</button></div>
           </div>
         </article>
       </div>
@@ -105,31 +111,34 @@
         <h3>Miel</h3><i></i>
       </div>
       <div class="product-grid three">
-        <article class="product-card">
+        <article class="product-card" data-product-id="miel-natural-500g" data-price="10000">
           <div class="product-image"><img src="assets/miel-natural-500g.jpeg"
               alt="Frasco Las Melarias de miel natural de 500 gramos"></div>
           <div class="product-info"><span class="product-type">MIEL NATURAL</span>
             <h4>Miel natural</h4>
             <p>Frasco de 500 g</p>
-            <div class="product-bottom"><strong>$10.000</strong><a href="#contacto">Consultar ↗</a></div>
+            <div class="product-bottom"><strong>$10.000</strong><button class="product-add" type="button"
+              aria-label="Agregar miel natural de 500 gramos al carrito">Agregar</button></div>
           </div>
         </article>
-        <article class="product-card">
+        <article class="product-card" data-product-id="miel-natural-1kg" data-price="17000">
           <div class="product-image"><img src="assets/miel-natural-kilo.jpeg"
               alt="Miel natural Las Melarias, presentación de 1000 gramos"></div>
           <div class="product-info"><span class="product-type">MIEL NATURAL</span>
             <h4>Miel natural</h4>
             <p>Frasco de 1.000 g</p>
-            <div class="product-bottom"><strong>$17.000</strong><a href="#contacto">Consultar ↗</a></div>
+            <div class="product-bottom"><strong>$17.000</strong><button class="product-add" type="button"
+              aria-label="Agregar miel natural de 1 kilo al carrito">Agregar</button></div>
           </div>
         </article>
-        <article class="product-card">
+        <article class="product-card" data-product-id="miel-frutos-secos-500g" data-price="20000">
           <div class="product-image"><img src="assets/miel-frutos-secos.jpeg"
               alt="Frasco Las Melarias de miel con frutos secos de 500 gramos"></div>
           <div class="product-info"><span class="product-type">MIEL CON FRUTOS SECOS</span>
             <h4>Miel con frutos secos</h4>
             <p>Frasco de 500 g</p>
-            <div class="product-bottom"><strong>$20.000</strong><a href="#contacto">Consultar ↗</a></div>
+            <div class="product-bottom"><strong>$20.000</strong><button class="product-add" type="button"
+              aria-label="Agregar miel con frutos secos al carrito">Agregar</button></div>
           </div>
         </article>
       </div>
@@ -165,6 +174,39 @@
     <a href="https://www.instagram.com/lasmelarias/" target="_blank" rel="noopener">@lasmelarias</a>
     <small>© 2026 Las Melarias. Todos los derechos reservados.</small>
   </footer>
+  <p class="sr-only" id="cart-status" aria-live="polite"></p>
+  <dialog class="cart-dialog" id="cart-dialog" aria-labelledby="cart-title">
+    <div class="cart-dialog-header">
+      <h2 id="cart-title">Tu carrito</h2>
+      <button class="cart-close" id="cart-close" type="button" aria-label="Cerrar carrito">×</button>
+    </div>
+    <section id="cart-view">
+      <p class="cart-empty" id="cart-empty">Todavía no agregaste productos.</p>
+      <ul class="cart-items" id="cart-items"></ul>
+      <div class="cart-summary">
+        <span>Subtotal de productos</span>
+        <strong id="cart-subtotal">$0</strong>
+      </div>
+      <p class="shipping-note">El envío a todo el país se cotiza según el destino y todavía no está incluido.</p>
+      <button class="button button-dark cart-checkout" id="go-to-checkout" type="button" disabled>
+        Ver checkout <span>→</span>
+      </button>
+    </section>
+    <section id="checkout-view" hidden>
+      <button class="checkout-back" id="back-to-cart" type="button">← Volver al carrito</button>
+      <h3 class="checkout-heading" tabindex="-1">Resumen del pedido</h3>
+      <ul class="cart-items checkout-items" id="checkout-items"></ul>
+      <div class="checkout-totals">
+        <p><span>Subtotal de productos</span><strong id="checkout-subtotal">$0</strong></p>
+        <p><span>Envío</span><strong>A cotizar según destino</strong></p>
+        <p class="checkout-total"><span>Total final</span><strong>A confirmar</strong></p>
+      </div>
+      <p class="checkout-disclaimer">El costo final se confirmará al conocer el destino. El pago online y el envío todavía no se procesan desde esta página.</p>
+      <a class="button button-dark checkout-contact" id="checkout-contact"
+        href="https://ig.me/m/lasmelarias" target="_blank" rel="noopener">Abrir chat de Instagram ↗</a>
+      <p class="checkout-message-status" id="checkout-message-status" aria-live="polite"></p>
+    </section>
+  </dialog>
   <script src="script.js"></script>
 </body>
 

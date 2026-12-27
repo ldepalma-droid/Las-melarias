@@ -16,3 +16,276 @@ document.querySelectorAll(".navbar a").forEach((link) => {
     menuToggle.textContent = "☰";
   });
 });
+
+const storageKey = "las-melarias-cart-v1";
+const productCards = [...document.querySelectorAll(".product-card[data-product-id]")];
+const products = new Map(productCards.map((card) => {
+  const image = card.querySelector(".product-image img");
+  return [card.dataset.productId, {
+    name: card.querySelector("h4").textContent.trim(),
+    category: card.querySelector(".product-type").textContent.trim(),
+    detail: card.querySelector(".product-info p").textContent.trim(),
+    price: Number(card.dataset.price),
+    image: image.getAttribute("src"),
+    imageAlt: image.alt,
+  }];
+}));
+const currency = new Intl.NumberFormat("es-AR", {
+  style: "currency",
+  currency: "ARS",
+  maximumFractionDigits: 0,
+});
+const cartDialog = document.getElementById("cart-dialog");
+const cartTrigger = document.getElementById("cart-trigger");
+const cartStatus = document.getElementById("cart-status");
+const cartItems = document.getElementById("cart-items");
+const checkoutItems = document.getElementById("checkout-items");
+const cartView = document.getElementById("cart-view");
+const checkoutView = document.getElementById("checkout-view");
+const checkoutContact = document.getElementById("checkout-contact");
+const checkoutMessageStatus = document.getElementById("checkout-message-status");
+let cart = loadCart();
+
+function loadCart() {
+  let saved;
+  try {
+    saved = localStorage.getItem(storageKey);
+  } catch (error) {
+    console.error("No se pudo acceder al carrito guardado en este navegador.", error);
+    return {};
+  }
+  if (!saved) return {};
+
+  let parsed;
+  try {
+    parsed = JSON.parse(saved);
+  } catch (error) {
+    console.error("No se pudo leer el carrito guardado.", error);
+    return {};
+  }
+
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    console.error("El carrito guardado tiene un formato inválido.");
+    return {};
+  }
+
+  return Object.fromEntries(Object.entries(parsed).filter(([id, quantity]) => {
+    const valid = products.has(id) && Number.isSafeInteger(quantity) && quantity > 0;
+    if (!valid) console.warn("Se omitió un artículo inválido del carrito guardado.");
+    return valid;
+  }));
+}
+
+function saveCart() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(cart));
+    return true;
+  } catch (error) {
+    console.error("No se pudo guardar el carrito en este navegador.", error);
+    cartStatus.textContent = "El carrito funciona en esta sesión, pero no se pudo guardar para la próxima visita.";
+    return false;
+  }
+}
+
+function getItemCount() {
+  return Object.values(cart).reduce((total, quantity) => total + quantity, 0);
+}
+
+function getSubtotal() {
+  return Object.entries(cart).reduce((total, [id, quantity]) => (
+    total + products.get(id).price * quantity
+  ), 0);
+}
+
+function buildOrderMessage() {
+  const lines = Object.entries(cart).map(([id, quantity]) => {
+    const product = products.get(id);
+    const category = product.category.toLowerCase();
+    const title = product.category === "HIDROMIEL"
+      ? `Hidromiel de ${product.name.toLowerCase()}`
+      : `${category[0].toUpperCase()}${category.slice(1)}`;
+    return `• ${quantity} × ${title} (${product.detail}) — ${currency.format(product.price * quantity)}`;
+  });
+
+  return [
+    "Hola Agus, me gustaría pedirte los siguientes productos:",
+    "",
+    ...lines,
+    "",
+    `Subtotal de productos: ${currency.format(getSubtotal())}`,
+    "¿Me pasarías el costo del envío a mi localidad?",
+  ].join("\n");
+}
+
+async function copyOrderMessage(message) {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(message);
+      return true;
+    } catch (error) {
+      console.warn("No se pudo copiar el pedido con el portapapeles del navegador.", error);
+    }
+  }
+
+  const temporaryInput = document.createElement("textarea");
+  temporaryInput.value = message;
+  temporaryInput.setAttribute("readonly", "");
+  temporaryInput.setAttribute("aria-hidden", "true");
+  temporaryInput.style.position = "fixed";
+  temporaryInput.style.opacity = "0";
+  document.body.append(temporaryInput);
+  temporaryInput.select();
+
+  try {
+    const copied = document.execCommand("copy");
+    if (!copied) console.error("El navegador no permitió copiar el resumen del pedido.");
+    return copied;
+  } catch (error) {
+    console.error("No se pudo copiar el resumen del pedido.", error);
+    return false;
+  } finally {
+    temporaryInput.remove();
+  }
+}
+
+function createCartItem(id, quantity, interactive) {
+  const product = products.get(id);
+  const item = document.createElement("li");
+  item.className = "cart-item";
+
+  const image = document.createElement("img");
+  image.src = product.image;
+  image.alt = product.imageAlt;
+  item.append(image);
+
+  const details = document.createElement("div");
+  details.className = "cart-item-details";
+  const name = document.createElement("strong");
+  name.textContent = product.name;
+  const description = document.createElement("span");
+  description.textContent = product.detail;
+  const lineTotal = document.createElement("b");
+  lineTotal.textContent = currency.format(product.price * quantity);
+  details.append(name, description, lineTotal);
+  item.append(details);
+
+  if (interactive) {
+    const controls = document.createElement("div");
+    controls.className = "quantity-controls";
+    controls.setAttribute("aria-label", `Cantidad de ${product.name}`);
+
+    const decrease = document.createElement("button");
+    decrease.type = "button";
+    decrease.textContent = "−";
+    decrease.setAttribute("aria-label", `Quitar una unidad de ${product.name}`);
+    decrease.addEventListener("click", () => updateQuantity(id, quantity - 1));
+
+    const count = document.createElement("span");
+    count.textContent = quantity;
+    count.setAttribute("aria-live", "polite");
+
+    const increase = document.createElement("button");
+    increase.type = "button";
+    increase.textContent = "+";
+    increase.setAttribute("aria-label", `Agregar una unidad de ${product.name}`);
+    increase.addEventListener("click", () => updateQuantity(id, quantity + 1));
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove-item";
+    remove.textContent = "Quitar";
+    remove.setAttribute("aria-label", `Quitar ${product.name} del carrito`);
+    remove.addEventListener("click", () => updateQuantity(id, 0));
+    controls.append(decrease, count, increase, remove);
+    item.append(controls);
+  } else {
+    const quantityLabel = document.createElement("span");
+    quantityLabel.className = "checkout-quantity";
+    quantityLabel.textContent = `× ${quantity}`;
+    item.append(quantityLabel);
+  }
+
+  return item;
+}
+
+function renderCart() {
+  const entries = Object.entries(cart);
+  const itemCount = getItemCount();
+  const subtotal = currency.format(getSubtotal());
+
+  document.getElementById("cart-count").textContent = itemCount;
+  cartTrigger.setAttribute("aria-label", `Abrir carrito, ${itemCount} ${itemCount === 1 ? "producto" : "productos"}`);
+  document.getElementById("cart-empty").hidden = entries.length > 0;
+  document.getElementById("go-to-checkout").disabled = entries.length === 0;
+  document.getElementById("cart-subtotal").textContent = subtotal;
+  document.getElementById("checkout-subtotal").textContent = subtotal;
+  cartItems.replaceChildren(...entries.map(([id, quantity]) => createCartItem(id, quantity, true)));
+  checkoutItems.replaceChildren(...entries.map(([id, quantity]) => createCartItem(id, quantity, false)));
+}
+
+function updateQuantity(id, quantity) {
+  if (quantity > 0) {
+    cart[id] = quantity;
+  } else {
+    delete cart[id];
+  }
+  saveCart();
+  renderCart();
+}
+
+productCards.forEach((card) => {
+  card.querySelector(".product-add").addEventListener("click", () => {
+    const id = card.dataset.productId;
+    cart[id] = (cart[id] || 0) + 1;
+    saveCart();
+    renderCart();
+    cartStatus.textContent = `${products.get(id).name} agregado al carrito.`;
+  });
+});
+
+cartTrigger.addEventListener("click", () => {
+  cartView.hidden = false;
+  checkoutView.hidden = true;
+  renderCart();
+  cartDialog.showModal();
+});
+
+document.getElementById("cart-close").addEventListener("click", () => {
+  cartDialog.close();
+  cartTrigger.focus();
+});
+
+cartDialog.addEventListener("click", (event) => {
+  if (event.target === cartDialog) {
+    cartDialog.close();
+    cartTrigger.focus();
+  }
+});
+
+document.getElementById("go-to-checkout").addEventListener("click", () => {
+  cartView.hidden = true;
+  checkoutView.hidden = false;
+  renderCart();
+  checkoutView.querySelector(".checkout-heading").focus();
+});
+
+document.getElementById("back-to-cart").addEventListener("click", () => {
+  checkoutView.hidden = true;
+  cartView.hidden = false;
+  document.getElementById("go-to-checkout").focus();
+});
+
+checkoutContact.addEventListener("click", async () => {
+  if (Object.keys(cart).length === 0) {
+    checkoutMessageStatus.textContent = "El carrito está vacío. Agregá productos antes de consultar.";
+    return;
+  }
+
+  checkoutMessageStatus.textContent = "Preparando el mensaje del pedido…";
+  const copied = await copyOrderMessage(buildOrderMessage());
+  checkoutMessageStatus.textContent = copied
+    ? "Mensaje copiado. Pegalo en el chat de Instagram y envialo."
+    : "Se abrió Instagram, pero no se pudo copiar el mensaje automáticamente. Volvé al carrito para ver tu pedido.";
+});
+
+renderCart();
