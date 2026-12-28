@@ -636,6 +636,46 @@ button:focus-visible {
   margin-bottom: 18px;
 }
 
+.checkout-customer-fields {
+  margin-bottom: 18px;
+}
+
+.checkout-customer-fields > p:first-child {
+  margin-bottom: 10px;
+  color: var(--brown);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.checkout-customer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.checkout-customer-grid .shipping-field input {
+  height: 42px;
+}
+
+.checkout-address-field {
+  grid-column: 1 / -1;
+}
+
+.checkout-customer-error {
+  min-height: 16px;
+  margin-top: 6px;
+  color: #8d3c2e;
+  font-size: 11px;
+}
+
+.checkout-data-note {
+  display: block;
+  margin-top: 4px;
+  color: var(--brown);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
 .checkout-shipping-fields {
   margin-bottom: 18px;
 }
@@ -713,9 +753,10 @@ button:focus-visible {
   text-align: center;
 }
 
-.checkout-contact[aria-disabled="true"] {
-  opacity: .5;
-  cursor: not-allowed;
+.checkout-completion-hint {
+  margin-top: 8px;
+  color: var(--brown);
+  font-size: 11px;
 }
 
 .checkout-whatsapp {
@@ -788,6 +829,15 @@ button:focus-visible {
   .checkout-shipping-grid {
     grid-template-columns: 1fr;
     gap: 9px;
+  }
+
+  .checkout-customer-grid {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
+  .checkout-address-field {
+    grid-column: auto;
   }
 }
 

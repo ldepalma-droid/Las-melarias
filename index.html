@@ -235,8 +235,36 @@
       <button class="checkout-back" id="back-to-cart" type="button">← Volver al carrito</button>
       <h3 class="checkout-heading" tabindex="-1">Resumen del pedido</h3>
       <ul class="cart-items checkout-items" id="checkout-items"></ul>
+      <div class="checkout-customer-fields">
+        <p>Datos de contacto y entrega</p>
+        <div class="checkout-customer-grid">
+          <div class="shipping-field">
+            <label for="checkout-customer-name">Nombre y apellido</label>
+            <input id="checkout-customer-name" type="text" autocomplete="name" required>
+          </div>
+          <div class="shipping-field">
+            <label for="checkout-customer-phone">Teléfono</label>
+            <input id="checkout-customer-phone" type="tel" inputmode="tel" autocomplete="tel"
+              placeholder="Ej: 299 555 1234" required>
+          </div>
+          <div class="shipping-field checkout-address-field">
+            <label for="checkout-customer-address">Calle y número</label>
+            <input id="checkout-customer-address" type="text" autocomplete="address-line1" required>
+          </div>
+          <div class="shipping-field">
+            <label for="checkout-customer-locality">Localidad</label>
+            <input id="checkout-customer-locality" type="text" autocomplete="address-level2" required>
+          </div>
+          <div class="shipping-field">
+            <label for="checkout-customer-province">Provincia</label>
+            <input id="checkout-customer-province" type="text" autocomplete="address-level1" required>
+          </div>
+        </div>
+        <p class="checkout-customer-error" id="checkout-customer-error" aria-live="polite"></p>
+        <small class="checkout-data-note">Estos datos solo se incluyen en el mensaje que elegís enviar; la página no los guarda.</small>
+      </div>
       <div class="checkout-shipping-fields">
-        <p>Indicá el destino para sumar el envío estimado:</p>
+        <p>Completá el código postal y la zona para sumar el envío estimado:</p>
         <div class="checkout-shipping-grid">
           <div class="shipping-field">
             <label for="checkout-postal-code">Código postal</label>
@@ -262,6 +290,7 @@
       </div>
       <p class="checkout-disclaimer">El envío es un estimado por zona; el importe final se confirma al coordinar el pedido. El pago online y el envío todavía no se procesan desde esta página.</p>
       <p class="checkout-channel-prompt">Elegí cómo querés enviarnos tu pedido:</p>
+      <p class="checkout-completion-hint">Completá tus datos de contacto y entrega para continuar.</p>
       <div class="checkout-actions">
         <a class="button button-dark checkout-contact" id="checkout-contact"
           href="https://ig.me/m/lasmelarias" target="_blank" rel="noopener">Continuar por Instagram ↗</a>
