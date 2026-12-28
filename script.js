@@ -85,6 +85,11 @@ const checkoutView = document.getElementById("checkout-view");
 const checkoutContact = document.getElementById("checkout-contact");
 const checkoutWhatsapp = document.getElementById("checkout-whatsapp");
 const checkoutMessageStatus = document.getElementById("checkout-message-status");
+const checkoutPostalCode = document.getElementById("checkout-postal-code");
+const checkoutRegion = document.getElementById("checkout-region");
+const checkoutShippingCost = document.getElementById("checkout-shipping-cost");
+const checkoutTotal = document.getElementById("checkout-total");
+const checkoutShippingError = document.getElementById("checkout-shipping-error");
 let cart = loadCart();
 
 function loadCart() {
@@ -138,7 +143,24 @@ function getSubtotal() {
   ), 0);
 }
 
+function getSelectedShipping() {
+  const postalCode = checkoutPostalCode.value.trim().toUpperCase();
+  const region = checkoutRegion.value;
+  const validPostalCode = /^([A-Z]\d{4}[A-Z]{3}|\d{4})$/.test(postalCode);
+  const cost = shippingRates[region];
+
+  if (!validPostalCode || !cost) return null;
+
+  return {
+    postalCode,
+    region,
+    regionName: checkoutRegion.selectedOptions[0].textContent,
+    cost,
+  };
+}
+
 function buildOrderMessage() {
+  const shipping = getSelectedShipping();
   const lines = Object.entries(cart).map(([id, quantity]) => {
     const product = products.get(id);
     const category = product.category.toLowerCase();
@@ -154,7 +176,11 @@ function buildOrderMessage() {
     ...lines,
     "",
     `Subtotal de productos: ${currency.format(getSubtotal())}`,
-    "¿Me pasarías el costo del envío a mi localidad?",
+    ...(shipping ? [
+      `Envío estimado (${shipping.regionName}, CP ${shipping.postalCode}): ${currency.format(shipping.cost)}`,
+      `Total estimado: ${currency.format(getSubtotal() + shipping.cost)}`,
+      "Entiendo que el importe final se confirma al coordinar el pedido.",
+    ] : ["¿Me pasarías el costo del envío a mi localidad?"]),
   ].join("\n");
 }
 
@@ -258,6 +284,7 @@ function renderCart() {
   const entries = Object.entries(cart);
   const itemCount = getItemCount();
   const subtotal = currency.format(getSubtotal());
+  const shipping = getSelectedShipping();
 
   document.getElementById("cart-count").textContent = itemCount;
   cartTrigger.setAttribute("aria-label", `Abrir carrito, ${itemCount} ${itemCount === 1 ? "producto" : "productos"}`);
@@ -265,6 +292,14 @@ function renderCart() {
   document.getElementById("go-to-checkout").disabled = entries.length === 0;
   document.getElementById("cart-subtotal").textContent = subtotal;
   document.getElementById("checkout-subtotal").textContent = subtotal;
+  checkoutShippingCost.textContent = shipping ? currency.format(shipping.cost) : "Ingresá destino";
+  checkoutTotal.textContent = shipping
+    ? currency.format(getSubtotal() + shipping.cost)
+    : "Ingresá destino";
+  checkoutContact.setAttribute("aria-disabled", String(!shipping));
+  checkoutWhatsapp.setAttribute("aria-disabled", String(!shipping));
+  checkoutContact.tabIndex = shipping ? 0 : -1;
+  checkoutWhatsapp.tabIndex = shipping ? 0 : -1;
   checkoutWhatsapp.href = entries.length > 0
     ? buildWhatsappUrl()
     : "https://api.whatsapp.com/send?phone=5491153880618";
@@ -314,6 +349,11 @@ cartDialog.addEventListener("click", (event) => {
 document.getElementById("go-to-checkout").addEventListener("click", () => {
   cartView.hidden = true;
   checkoutView.hidden = false;
+  if (!checkoutPostalCode.value && !checkoutRegion.value) {
+    checkoutPostalCode.value = document.getElementById("shipping-postal-code").value.trim();
+    checkoutRegion.value = document.getElementById("shipping-region").value;
+  }
+  checkoutShippingError.textContent = "";
   renderCart();
   checkoutView.querySelector(".checkout-heading").focus();
 });
@@ -331,20 +371,46 @@ checkoutWhatsapp.addEventListener("click", (event) => {
     return;
   }
 
+  if (!getSelectedShipping()) {
+    event.preventDefault();
+    checkoutShippingError.textContent = "Ingresá un código postal válido y seleccioná una zona para calcular el total.";
+    checkoutPostalCode.focus();
+    return;
+  }
+
   checkoutWhatsapp.href = buildWhatsappUrl();
 });
 
-checkoutContact.addEventListener("click", async () => {
+checkoutContact.addEventListener("click", async (event) => {
   if (Object.keys(cart).length === 0) {
+    event.preventDefault();
     checkoutMessageStatus.textContent = "El carrito está vacío. Agregá productos antes de consultar.";
     return;
   }
 
+  if (!getSelectedShipping()) {
+    event.preventDefault();
+    checkoutShippingError.textContent = "Ingresá un código postal válido y seleccioná una zona para calcular el total.";
+    checkoutPostalCode.focus();
+    return;
+  }
+
+  checkoutShippingError.textContent = "";
   checkoutMessageStatus.textContent = "Preparando el mensaje del pedido…";
   const copied = await copyOrderMessage(buildOrderMessage());
   checkoutMessageStatus.textContent = copied
     ? "Mensaje copiado. Pegalo en el chat de Instagram y envialo."
     : "Se abrió Instagram, pero no se pudo copiar el mensaje automáticamente. Volvé al carrito para ver tu pedido.";
+});
+
+checkoutPostalCode.addEventListener("input", () => {
+  checkoutShippingError.textContent = "";
+  renderCart();
+});
+
+checkoutRegion.addEventListener("change", () => {
+  checkoutShippingError.textContent = "";
+  renderCart();
 });
 
 renderCart();

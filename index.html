@@ -235,12 +235,32 @@
       <button class="checkout-back" id="back-to-cart" type="button">← Volver al carrito</button>
       <h3 class="checkout-heading" tabindex="-1">Resumen del pedido</h3>
       <ul class="cart-items checkout-items" id="checkout-items"></ul>
+      <div class="checkout-shipping-fields">
+        <p>Indicá el destino para sumar el envío estimado:</p>
+        <div class="checkout-shipping-grid">
+          <div class="shipping-field">
+            <label for="checkout-postal-code">Código postal</label>
+            <input id="checkout-postal-code" type="text" inputmode="text" autocomplete="postal-code"
+              maxlength="8" placeholder="Ej: 8371">
+          </div>
+          <div class="shipping-field">
+            <label for="checkout-region">Zona de destino</label>
+            <select id="checkout-region">
+              <option value="">Seleccioná una zona</option>
+              <option value="patagonia">Patagonia</option>
+              <option value="buenos-aires">CABA / Buenos Aires</option>
+              <option value="resto">Resto del país</option>
+            </select>
+          </div>
+        </div>
+        <p class="checkout-shipping-error" id="checkout-shipping-error" aria-live="polite"></p>
+      </div>
       <div class="checkout-totals">
         <p><span>Subtotal de productos</span><strong id="checkout-subtotal">$0</strong></p>
-        <p><span>Envío</span><strong>A cotizar según destino</strong></p>
-        <p class="checkout-total"><span>Total final</span><strong>A confirmar</strong></p>
+        <p><span>Envío estimado</span><strong id="checkout-shipping-cost">Ingresá destino</strong></p>
+        <p class="checkout-total"><span>Total estimado</span><strong id="checkout-total">Ingresá destino</strong></p>
       </div>
-      <p class="checkout-disclaimer">El costo final del envío se confirma al conocer el destino. El pago online y el envío todavía no se procesan desde esta página.</p>
+      <p class="checkout-disclaimer">El envío es un estimado por zona; el importe final se confirma al coordinar el pedido. El pago online y el envío todavía no se procesan desde esta página.</p>
       <p class="checkout-channel-prompt">Elegí cómo querés enviarnos tu pedido:</p>
       <div class="checkout-actions">
         <a class="button button-dark checkout-contact" id="checkout-contact"
