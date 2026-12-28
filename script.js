@@ -17,6 +17,46 @@ document.querySelectorAll(".navbar a").forEach((link) => {
   });
 });
 
+const shippingForm = document.getElementById("shipping-form");
+const shippingResult = document.getElementById("shipping-result");
+const shippingRates = {
+  patagonia: 8500,
+  "buenos-aires": 9500,
+  resto: 11500,
+};
+
+shippingForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const formData = new FormData(shippingForm);
+  const postalCode = String(formData.get("postalCode") ?? "").trim().toUpperCase();
+  const region = String(formData.get("region") ?? "");
+  const validPostalCode = /^([A-Z]\d{4}[A-Z]{3}|\d{4})$/.test(postalCode);
+  const rate = shippingRates[region];
+  shippingResult.hidden = false;
+
+  if (!validPostalCode) {
+    shippingResult.textContent = "Ingresá un código postal válido (4 dígitos o formato CPA).";
+    return;
+  }
+
+  if (!rate) {
+    shippingResult.textContent = "Seleccioná una zona de destino para calcular el envío.";
+    return;
+  }
+
+  const amount = new Intl.NumberFormat("es-AR", {
+    style: "currency",
+    currency: "ARS",
+    maximumFractionDigits: 0,
+  }).format(rate);
+  const estimate = document.createElement("strong");
+  estimate.textContent = `Envío estimado a ${postalCode}: ${amount}`;
+  const note = document.createElement("small");
+  note.textContent = "Se confirma al coordinar el pedido.";
+  shippingResult.replaceChildren(estimate, note);
+});
+
 const storageKey = "las-melarias-cart-v1";
 const productCards = [...document.querySelectorAll(".product-card[data-product-id]")];
 const products = new Map(productCards.map((card) => {

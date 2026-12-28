@@ -26,7 +26,7 @@
       aria-expanded="false">☰</button>
     <nav class="navbar" id="navbar" aria-label="Navegación principal">
       <a href="#inicio">Inicio</a><a href="#productos">Productos</a><a href="#nosotros">Nosotros</a><a
-        href="#contacto">Contacto</a>
+        href="#envios">Envíos</a><a href="#contacto">Contacto</a>
     </nav>
     <a class="header-cta" href="https://www.instagram.com/lasmelarias/" target="_blank" rel="noopener">Instagram ↗</a>
     <button class="cart-trigger" id="cart-trigger" type="button" aria-label="Abrir carrito, 0 productos">
@@ -150,6 +150,40 @@
       <p class="price-note">Precios expresados en pesos argentinos.</p>
     </section>
 
+    <section class="shipping section" id="envios">
+      <div class="shipping-panel">
+        <div class="shipping-copy">
+          <span class="eyebrow">ENVÍOS A TODO EL PAÍS</span>
+          <h2>Tu pedido llega por<br><em>Correo Argentino.</em></h2>
+          <p>Calculá un estimado según tu código postal y zona. El costo final se confirma al coordinar el pedido.</p>
+          <form class="shipping-form" id="shipping-form">
+            <div class="shipping-fields">
+              <div class="shipping-field">
+                <label for="shipping-postal-code">Código postal</label>
+                <input id="shipping-postal-code" name="postalCode" type="text" inputmode="text"
+                  autocomplete="postal-code" maxlength="8" placeholder="Ej: 8371" required>
+              </div>
+              <div class="shipping-field">
+                <label for="shipping-region">Zona de destino</label>
+                <select id="shipping-region" name="region" required>
+                  <option value="">Seleccioná una zona</option>
+                  <option value="patagonia">Patagonia</option>
+                  <option value="buenos-aires">CABA / Buenos Aires</option>
+                  <option value="resto">Resto del país</option>
+                </select>
+              </div>
+            </div>
+            <button class="button button-dark" type="submit">Calcular envío</button>
+          </form>
+          <div class="shipping-result" id="shipping-result" aria-live="polite" hidden></div>
+          <small class="shipping-disclaimer">Importes orientativos; no son una cotización oficial en línea de Correo Argentino.</small>
+        </div>
+        <div class="shipping-illustration" aria-hidden="true">
+          <img src="assets/carrito.png" alt="">
+        </div>
+      </div>
+    </section>
+
     <section class="story" id="nosotros">
       <div class="story-image"><img src="assets/miel-frutos-secos.jpeg"
           alt="Detalle del frasco de miel con frutos secos Las Melarias"></div>
@@ -174,7 +208,7 @@
   </main>
 
   <footer class="footer">
-    <a class="brand footer-brand" href="#inicio"><span class="brand-mark">🐝</span><span>LAS MELARIAS</span></a>
+    <a class="brand footer-brand" href="#inicio"><img class="brand-logo" src="assets/logo.jpeg" alt=""><span>LAS MELARIAS</span></a>
     <p>Miel natural · Frutos secos · Hidromiel</p>
     <a href="https://www.instagram.com/lasmelarias/" target="_blank" rel="noopener">@lasmelarias</a>
     <small>© 2026 Las Melarias. Todos los derechos reservados.</small>
@@ -192,7 +226,7 @@
         <span>Subtotal de productos</span>
         <strong id="cart-subtotal">$0</strong>
       </div>
-      <p class="shipping-note">El envío a todo el país se cotiza según el destino y todavía no está incluido.</p>
+      <p class="shipping-note">La calculadora de Envíos muestra un valor orientativo por zona. El importe final se confirma al coordinar tu pedido.</p>
       <button class="button button-dark cart-checkout" id="go-to-checkout" type="button" disabled>
         Finalizar compra <span>→</span>
       </button>
@@ -206,7 +240,7 @@
         <p><span>Envío</span><strong>A cotizar según destino</strong></p>
         <p class="checkout-total"><span>Total final</span><strong>A confirmar</strong></p>
       </div>
-      <p class="checkout-disclaimer">El costo final se confirmará al conocer el destino. El pago online y el envío todavía no se procesan desde esta página.</p>
+      <p class="checkout-disclaimer">El costo final del envío se confirma al conocer el destino. El pago online y el envío todavía no se procesan desde esta página.</p>
       <p class="checkout-channel-prompt">Elegí cómo querés enviarnos tu pedido:</p>
       <div class="checkout-actions">
         <a class="button button-dark checkout-contact" id="checkout-contact"
