@@ -1,0 +1,5 @@
+[functions.send-restock-notifications]
+verify_jwt = false
+
+[functions.create-mp-preference]
+verify_jwt = false

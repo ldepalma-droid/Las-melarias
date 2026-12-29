@@ -77,7 +77,7 @@
       </div>
 
       <div class="category-heading"><span>01</span>
-        <h3>Hidromiel · 750 ml</h3><i></i>
+        <h3>Hidromiel · 250 ml</h3><i></i>
       </div>
       <div class="product-grid three">
         <article class="product-card" data-product-id="hidromiel-frambuesa" data-price="10000">
@@ -85,7 +85,7 @@
               alt="Botella Las Melarias de hidromiel de frambuesa"></div>
           <div class="product-info"><span class="product-type">HIDROMIEL</span>
             <h4>Frambuesa</h4>
-            <p>Botella de 750 ml</p>
+            <p>Botella de 250 ml</p>
             <p class="product-description">Bebida fermentada de miel con frambuesa.</p>
             <div class="product-bottom"><strong>$10.000</strong><button class="product-add" type="button"
               aria-label="Agregar hidromiel de frambuesa al carrito"><span class="add-icon" aria-hidden="true">+</span><span>Agregar</span></button></div>
@@ -96,18 +96,18 @@
               alt="Botella Las Melarias de hidromiel de naranja"></div>
           <div class="product-info"><span class="product-type">HIDROMIEL</span>
             <h4>Naranja</h4>
-            <p>Botella de 750 ml</p>
+            <p>Botella de 250 ml</p>
             <p class="product-description">Bebida fermentada de miel con un toque cítrico de naranja.</p>
             <div class="product-bottom"><strong>$10.000</strong><button class="product-add" type="button"
               aria-label="Agregar hidromiel de naranja al carrito"><span class="add-icon" aria-hidden="true">+</span><span>Agregar</span></button></div>
           </div>
         </article>
         <article class="product-card" data-product-id="hidromiel-cereza" data-price="10000">
-          <div class="product-image"><img src="assets/hidromiel-cereza.jpg"
+          <div class="product-image"><img src="assets/hidromiel-cereza.png"
               alt="Botella Las Melarias de hidromiel de cereza"></div>
           <div class="product-info"><span class="product-type">HIDROMIEL</span>
             <h4>Cereza</h4>
-            <p>Botella de 750 ml</p>
+            <p>Botella de 250 ml</p>
             <p class="product-description">Bebida fermentada de miel con cereza.</p>
             <div class="product-bottom"><strong>$10.000</strong><button class="product-add" type="button"
               aria-label="Agregar hidromiel de cereza al carrito"><span class="add-icon" aria-hidden="true">+</span><span>Agregar</span></button></div>
@@ -279,7 +279,7 @@
           </div>
         </div>
         <p class="checkout-customer-error" id="checkout-customer-error" aria-live="polite"></p>
-        <small class="checkout-data-note">Estos datos solo se incluyen en el mensaje que elegís enviar; la página no los guarda.</small>
+        <small class="checkout-data-note">Si pagás en línea, estos datos se envían a Mercado Pago para preparar el pago y coordinar la entrega. La página no los guarda.</small>
       </div>
       <div class="checkout-shipping-fields">
         <p>Completá el código postal y la zona para sumar el envío estimado:</p>
@@ -306,9 +306,11 @@
         <p><span>Envío estimado</span><strong id="checkout-shipping-cost">Ingresá destino</strong></p>
         <p class="checkout-total"><span>Total estimado</span><strong id="checkout-total">Ingresá destino</strong></p>
       </div>
-      <p class="checkout-disclaimer">El envío es un estimado por zona; el importe final se confirma al coordinar el pedido. El pago online y el envío todavía no se procesan desde esta página.</p>
-      <p class="checkout-channel-prompt">Elegí cómo querés enviarnos tu pedido:</p>
-      <p class="checkout-completion-hint">Completá tus datos de contacto y entrega para continuar.</p>
+      <p class="checkout-disclaimer">El envío se cobra con el valor estimado para la zona elegida. Confirmaremos el detalle de entrega después del pago.</p>
+      <p class="checkout-payment-status" id="checkout-payment-status" aria-live="polite" hidden></p>
+      <button class="button checkout-payment" id="checkout-payment" type="button">Pagar con Mercado Pago</button>
+      <p class="checkout-channel-prompt">¿Preferís coordinar el pedido por mensaje?</p>
+      <p class="checkout-completion-hint">También podés coordinar el pedido por mensaje.</p>
       <div class="checkout-actions">
         <a class="button button-dark checkout-contact" id="checkout-contact"
           href="https://ig.me/m/lasmelarias" target="_blank" rel="noopener">Continuar por Instagram ↗</a>

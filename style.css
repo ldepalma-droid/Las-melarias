@@ -55,6 +55,8 @@ em { color: #966a16; font-style: normal; }
 .product-card:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(60,43,20,.09); }
 .product-image { height: 290px; background: var(--paper); overflow: hidden; }
 .product-image img { width: 100%; height: 100%; object-fit: cover; display: block; transition: .4s; }
+.product-card[data-product-id^="hidromiel-"] .product-image { height: auto; aspect-ratio: 3 / 4; }
+.product-card[data-product-id^="hidromiel-"] .product-image img { object-fit: cover; }
 .product-card:hover .product-image img { transform: scale(1.04); }
 .product-info { padding: 22px; }
 .product-type { color: #866318; font-size: 9px; font-weight: 700; letter-spacing: 2px; }
@@ -604,6 +606,36 @@ button:focus-visible {
   color: var(--brown);
   font-size: 11px;
   line-height: 1.6;
+}
+
+.checkout-payment-status {
+  margin: 12px 0;
+  padding: 11px 13px;
+  border-radius: 6px;
+  background: #edf6fc;
+  color: #174e70;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.checkout-payment {
+  width: 100%;
+  min-height: 48px;
+  justify-content: center;
+  margin-top: 14px;
+  background: #009ee3;
+  color: white;
+  cursor: pointer;
+}
+
+.checkout-payment:hover {
+  background: #087db3;
+  transform: translateY(-2px);
+}
+
+.checkout-payment:disabled {
+  opacity: .6;
+  cursor: wait;
 }
 
 .cart-checkout {

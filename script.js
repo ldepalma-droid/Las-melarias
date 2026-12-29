@@ -98,6 +98,8 @@ const checkoutRegion = document.getElementById("checkout-region");
 const checkoutShippingCost = document.getElementById("checkout-shipping-cost");
 const checkoutTotal = document.getElementById("checkout-total");
 const checkoutShippingError = document.getElementById("checkout-shipping-error");
+const checkoutPayment = document.getElementById("checkout-payment");
+const checkoutPaymentStatus = document.getElementById("checkout-payment-status");
 let cart = loadCart();
 
 document.querySelectorAll(".stock-notify-form").forEach((form) => {
@@ -288,6 +290,90 @@ function showCheckoutValidationError(message) {
       ? checkoutRegion
       : checkoutView.querySelector(":invalid");
   (invalidField || checkoutPostalCode).focus();
+}
+
+async function startMercadoPagoCheckout() {
+  if (Object.keys(cart).length === 0) {
+    checkoutPaymentStatus.hidden = false;
+    checkoutPaymentStatus.textContent = "El carrito está vacío. Agregá productos antes de pagar.";
+    return;
+  }
+
+  const validationError = getCheckoutValidationError();
+  if (validationError) {
+    showCheckoutValidationError(validationError);
+    return;
+  }
+
+  const config = window.LAS_MELARIAS_SUPABASE_CONFIG;
+  if (!config?.url || !config?.publishableKey) {
+    checkoutPaymentStatus.hidden = false;
+    checkoutPaymentStatus.textContent = "El pago online todavía no está configurado. Escribinos para coordinar el pedido.";
+    console.error("Falta configurar la conexión pública de Supabase para el checkout.");
+    return;
+  }
+
+  const shipping = getSelectedShipping();
+  const customer = getCustomerDetails();
+  if (!shipping || !customer) {
+    showCheckoutValidationError("Revisá los datos de contacto y entrega.");
+    return;
+  }
+
+  checkoutPayment.disabled = true;
+  checkoutPaymentStatus.hidden = false;
+  checkoutPaymentStatus.textContent = "Conectando con Mercado Pago…";
+  checkoutCustomerError.textContent = "";
+  checkoutShippingError.textContent = "";
+
+  try {
+    const response = await fetch(
+      `${config.url}/functions/v1/create-mp-preference`,
+      {
+        method: "POST",
+        headers: {
+          apikey: config.publishableKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          items: Object.entries(cart).map(([id, quantity]) => ({ id, quantity })),
+          shipping: { postalCode: shipping.postalCode, region: checkoutRegion.value },
+          customer,
+        }),
+      }
+    );
+
+    const result = await response.json();
+    if (!response.ok) {
+      throw new Error(
+        typeof result.error === "string"
+          ? result.error
+          : `Supabase respondió con HTTP ${response.status}.`
+      );
+    }
+
+    if (typeof result.checkoutUrl !== "string") {
+      throw new Error("Mercado Pago no devolvió un enlace de pago válido.");
+    }
+
+    const checkoutUrl = new URL(result.checkoutUrl);
+    const trustedHost = checkoutUrl.hostname === "mercadopago.com"
+      || checkoutUrl.hostname.endsWith(".mercadopago.com")
+      || checkoutUrl.hostname === "mercadopago.com.ar"
+      || checkoutUrl.hostname.endsWith(".mercadopago.com.ar");
+    if (checkoutUrl.protocol !== "https:" || !trustedHost) {
+      throw new Error("Mercado Pago devolvió un enlace de pago no confiable.");
+    }
+
+    window.location.assign(checkoutUrl.href);
+  } catch (error) {
+    console.error("No se pudo iniciar el checkout de Mercado Pago.", error);
+    checkoutPaymentStatus.textContent = error instanceof Error
+      ? error.message
+      : "No pudimos iniciar el pago. Probá de nuevo más tarde.";
+  } finally {
+    checkoutPayment.disabled = false;
+  }
 }
 
 function buildOrderMessage() {
@@ -502,6 +588,8 @@ document.getElementById("back-to-cart").addEventListener("click", () => {
   document.getElementById("go-to-checkout").focus();
 });
 
+checkoutPayment.addEventListener("click", startMercadoPagoCheckout);
+
 checkoutWhatsapp.addEventListener("click", (event) => {
   if (Object.keys(cart).length === 0) {
     event.preventDefault();
@@ -549,6 +637,23 @@ checkoutView.querySelectorAll("input, select").forEach((field) => {
     checkoutCustomerError.textContent = "";
     checkoutShippingError.textContent = "";
     renderCart();
+
+    const paymentReturn = new URLSearchParams(window.location.search).get("payment");
+    const paymentReturnMessages = {
+      success: "Mercado Pago informó que el pago fue aprobado. Revisá la operación en tu cuenta de Mercado Pago antes de preparar el pedido; coordinaremos el envío por WhatsApp.",
+      pending: "Mercado Pago dejó el pago pendiente. Revisá su estado en tu cuenta antes de coordinar el envío.",
+      failure: "El pago no se completó. Tu carrito sigue guardado y podés intentar de nuevo.",
+    };
+    if (paymentReturn && Object.hasOwn(paymentReturnMessages, paymentReturn)) {
+      checkoutPaymentStatus.hidden = false;
+      checkoutPaymentStatus.textContent = paymentReturnMessages[paymentReturn];
+      cartView.hidden = true;
+      checkoutView.hidden = false;
+      cartDialog.showModal();
+      const returnUrl = new URL(window.location.href);
+      returnUrl.searchParams.delete("payment");
+      window.history.replaceState(null, "", returnUrl);
+    }
   });
   field.addEventListener("change", () => {
     checkoutCustomerError.textContent = "";
