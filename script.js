@@ -58,7 +58,9 @@ shippingForm.addEventListener("submit", (event) => {
 });
 
 const storageKey = "las-melarias-cart-v1";
-const productCards = [...document.querySelectorAll(".product-card[data-product-id]")];
+const productCards = [...document.querySelectorAll(
+  '.product-card[data-product-id]:not([data-available="false"])'
+)];
 const products = new Map(productCards.map((card) => {
   const image = card.querySelector(".product-image img");
   return [card.dataset.productId, {
@@ -98,6 +100,70 @@ const checkoutTotal = document.getElementById("checkout-total");
 const checkoutShippingError = document.getElementById("checkout-shipping-error");
 let cart = loadCart();
 
+document.querySelectorAll(".stock-notify-form").forEach((form) => {
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const config = window.LAS_MELARIAS_SUPABASE_CONFIG;
+    const submitButton = form.querySelector(".stock-notify-submit");
+    const status = form.querySelector(".stock-notify-status");
+    const emailInput = form.querySelector('input[name="email"]');
+    const consentInput = form.querySelector('input[name="consent"]');
+    const email = emailInput.value.trim().toLowerCase();
+
+    if (!emailInput.validity.valid || !consentInput.checked) {
+      status.textContent = "Ingresá un email válido y aceptá recibir el aviso.";
+      return;
+    }
+
+    if (!config?.url || !config?.publishableKey) {
+      status.textContent = "El registro de avisos todavía no está configurado. Escribinos por Instagram y te avisamos.";
+      console.error("Falta configurar la conexión pública de Supabase para los avisos de stock.");
+      return;
+    }
+
+    submitButton.disabled = true;
+    status.textContent = "Registrando tu email…";
+
+    try {
+      const response = await fetch(
+        `${config.url}/rest/v1/stock_notification_signups`,
+        {
+          method: "POST",
+          headers: {
+            apikey: config.publishableKey,
+            Authorization: `Bearer ${config.publishableKey}`,
+            "Content-Type": "application/json",
+            Prefer: "return=minimal",
+          },
+          body: JSON.stringify({
+            product_id: form.dataset.productId,
+            email,
+            consent: true,
+          }),
+        }
+      );
+
+      if (response.status === 409) {
+        status.textContent = "Ese email ya está anotado para este producto.";
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error(`Supabase respondió con HTTP ${response.status}.`);
+      }
+
+      form.reset();
+      status.textContent = "Listo, te vamos a avisar por email cuando vuelva a haber stock.";
+    } catch (error) {
+      console.error("No se pudo registrar el aviso de stock.", error);
+      status.textContent = "No pudimos registrar tu email. Probá de nuevo más tarde.";
+    } finally {
+      submitButton.disabled = false;
+    }
+  });
+});
+
 function loadCart() {
   let saved;
   try {
@@ -121,11 +187,22 @@ function loadCart() {
     return {};
   }
 
-  return Object.fromEntries(Object.entries(parsed).filter(([id, quantity]) => {
+  const savedEntries = Object.entries(parsed);
+  const validEntries = savedEntries.filter(([id, quantity]) => {
     const valid = products.has(id) && Number.isSafeInteger(quantity) && quantity > 0;
     if (!valid) console.warn("Se omitió un artículo inválido del carrito guardado.");
     return valid;
-  }));
+  });
+
+  if (validEntries.length !== savedEntries.length) {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(Object.fromEntries(validEntries)));
+    } catch (error) {
+      console.error("No se pudo limpiar el carrito guardado de productos sin stock.", error);
+    }
+  }
+
+  return Object.fromEntries(validEntries);
 }
 
 function saveCart() {

@@ -77,7 +77,7 @@
       </div>
 
       <div class="category-heading"><span>01</span>
-        <h3>Hidromiel · 500 ml</h3><i></i>
+        <h3>Hidromiel · 750 ml</h3><i></i>
       </div>
       <div class="product-grid three">
         <article class="product-card" data-product-id="hidromiel-frambuesa" data-price="10000">
@@ -85,7 +85,7 @@
               alt="Botella Las Melarias de hidromiel de frambuesa"></div>
           <div class="product-info"><span class="product-type">HIDROMIEL</span>
             <h4>Frambuesa</h4>
-            <p>Botella de 500 ml</p>
+            <p>Botella de 750 ml</p>
             <div class="product-bottom"><strong>$10.000</strong><button class="product-add" type="button"
               aria-label="Agregar hidromiel de frambuesa al carrito"><span class="add-icon" aria-hidden="true">+</span><span>Agregar</span></button></div>
           </div>
@@ -95,7 +95,7 @@
               alt="Botella Las Melarias de hidromiel de naranja"></div>
           <div class="product-info"><span class="product-type">HIDROMIEL</span>
             <h4>Naranja</h4>
-            <p>Botella de 500 ml</p>
+            <p>Botella de 750 ml</p>
             <div class="product-bottom"><strong>$10.000</strong><button class="product-add" type="button"
               aria-label="Agregar hidromiel de naranja al carrito"><span class="add-icon" aria-hidden="true">+</span><span>Agregar</span></button></div>
           </div>
@@ -105,7 +105,7 @@
               alt="Botella Las Melarias de hidromiel de cereza"></div>
           <div class="product-info"><span class="product-type">HIDROMIEL</span>
             <h4>Cereza</h4>
-            <p>Botella de 500 ml</p>
+            <p>Botella de 750 ml</p>
             <div class="product-bottom"><strong>$10.000</strong><button class="product-add" type="button"
               aria-label="Agregar hidromiel de cereza al carrito"><span class="add-icon" aria-hidden="true">+</span><span>Agregar</span></button></div>
           </div>
@@ -126,14 +126,29 @@
               aria-label="Agregar miel natural de 500 gramos al carrito"><span class="add-icon" aria-hidden="true">+</span><span>Agregar</span></button></div>
           </div>
         </article>
-        <article class="product-card" data-product-id="miel-natural-1kg" data-price="20000">
-          <div class="product-image"><img src="assets/miel-natural-kilo.jpeg"
-              alt="Miel natural Las Melarias, presentación de 1000 gramos"></div>
+        <article class="product-card product-card-sold-out" data-product-id="miel-natural-1kg"
+          data-price="20000" data-available="false">
+          <div class="product-image">
+            <img src="assets/miel-natural-kilo.jpeg" alt="Miel natural Las Melarias, presentación de 1000 gramos">
+            <span class="product-stock-badge">AGOTADA</span>
+          </div>
           <div class="product-info"><span class="product-type">MIEL NATURAL</span>
             <h4>Miel natural</h4>
             <p>Frasco de 1.000 g</p>
-            <div class="product-bottom"><strong>$20.000</strong><button class="product-add" type="button"
-              aria-label="Agregar miel natural de 1 kilo al carrito"><span class="add-icon" aria-hidden="true">+</span><span>Agregar</span></button></div>
+            <div class="product-bottom product-stock-bottom">
+              <strong>$20.000</strong><span class="product-unavailable">Sin stock</span>
+            </div>
+            <form class="stock-notify-form" data-product-id="miel-natural-1kg">
+              <label for="stock-notify-email">¿Querés que te avisemos cuando vuelva?</label>
+              <input id="stock-notify-email" name="email" type="email" autocomplete="email"
+                maxlength="254" placeholder="Tu correo electrónico" required>
+              <label class="stock-notify-consent">
+                <input name="consent" type="checkbox" required>
+                <span>Acepto recibir un único aviso cuando vuelva a haber stock.</span>
+              </label>
+              <button class="stock-notify-submit" type="submit">Avisarme por email</button>
+              <p class="stock-notify-status" aria-live="polite"></p>
+            </form>
           </div>
         </article>
         <article class="product-card" data-product-id="miel-frutos-secos-500g" data-price="12000">
@@ -300,6 +315,7 @@
       <p class="checkout-message-status" id="checkout-message-status" aria-live="polite"></p>
     </section>
   </dialog>
+  <script src="supabase-config.js"></script>
   <script src="script.js"></script>
 </body>
 
