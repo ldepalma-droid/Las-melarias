@@ -60,6 +60,7 @@ em { color: #966a16; font-style: normal; }
 .product-type { color: #866318; font-size: 9px; font-weight: 700; letter-spacing: 2px; }
 .product-info h4 { font-size: 23px; margin: 9px 0 5px; }
 .product-info p { color: var(--brown); font-size: 12px; }
+.product-info .product-description { margin-top: 6px; }
 .product-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; padding-top: 15px; border-top: 1px solid var(--line); }
 .product-bottom strong { font-family: "Playfair Display", serif; font-size: 23px; color: #9b6819; }
 .product-bottom a { font-size: 10px; font-weight: 700; }
