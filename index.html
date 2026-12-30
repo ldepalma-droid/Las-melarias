@@ -80,7 +80,8 @@
         <h3>Hidromiel · 250 ml</h3><i></i>
       </div>
       <div class="product-grid three">
-        <article class="product-card" data-product-id="hidromiel-frambuesa" data-price="10000">
+        <article class="product-card" data-product-id="hidromiel-frambuesa" data-price="10000"
+          data-shipping-weight-kg="0.75">
           <div class="product-image"><img src="assets/hidromiel-frambuesa.jpeg"
               alt="Botella Las Melarias de hidromiel de frambuesa"></div>
           <div class="product-info"><span class="product-type">HIDROMIEL</span>
@@ -91,7 +92,8 @@
               aria-label="Agregar hidromiel de frambuesa al carrito"><span class="add-icon" aria-hidden="true">+</span><span>Agregar</span></button></div>
           </div>
         </article>
-        <article class="product-card" data-product-id="hidromiel-naranja" data-price="10000">
+        <article class="product-card" data-product-id="hidromiel-naranja" data-price="10000"
+          data-shipping-weight-kg="0.75">
           <div class="product-image"><img src="assets/hidromiel-naranja.jpeg"
               alt="Botella Las Melarias de hidromiel de naranja"></div>
           <div class="product-info"><span class="product-type">HIDROMIEL</span>
@@ -102,7 +104,8 @@
               aria-label="Agregar hidromiel de naranja al carrito"><span class="add-icon" aria-hidden="true">+</span><span>Agregar</span></button></div>
           </div>
         </article>
-        <article class="product-card" data-product-id="hidromiel-cereza" data-price="10000">
+        <article class="product-card" data-product-id="hidromiel-cereza" data-price="10000"
+          data-shipping-weight-kg="0.75">
           <div class="product-image"><img src="assets/hidromiel-cereza.png"
               alt="Botella Las Melarias de hidromiel de cereza"></div>
           <div class="product-info"><span class="product-type">HIDROMIEL</span>
@@ -119,7 +122,8 @@
         <h3>Miel</h3><i></i>
       </div>
       <div class="product-grid three">
-        <article class="product-card" data-product-id="miel-natural-500g" data-price="10000">
+        <article class="product-card" data-product-id="miel-natural-500g" data-price="10000"
+          data-shipping-weight-kg="1">
           <div class="product-image"><img src="assets/miel-natural-500g.jpeg"
               alt="Frasco Las Melarias de miel natural de 500 gramos"></div>
           <div class="product-info"><span class="product-type">MIEL NATURAL</span>
@@ -130,7 +134,7 @@
           </div>
         </article>
         <article class="product-card product-card-sold-out" data-product-id="miel-natural-1kg"
-          data-price="20000" data-available="false">
+          data-price="20000" data-shipping-weight-kg="2" data-available="false">
           <div class="product-image">
             <img src="assets/miel-natural-kilo.jpeg" alt="Miel natural Las Melarias, presentación de 1000 gramos">
             <span class="product-stock-badge">AGOTADA</span>
@@ -154,7 +158,8 @@
             </form>
           </div>
         </article>
-        <article class="product-card" data-product-id="miel-frutos-secos-500g" data-price="12000">
+        <article class="product-card" data-product-id="miel-frutos-secos-500g" data-price="12000"
+          data-shipping-weight-kg="1">
           <div class="product-image"><img src="assets/miel-frutos-secos.jpeg"
               alt="Frasco Las Melarias de miel con frutos secos de 500 gramos"></div>
           <div class="product-info"><span class="product-type">MIEL CON FRUTOS SECOS</span>
@@ -172,7 +177,7 @@
       <div class="shipping-panel">
         <div class="shipping-copy">
           <span class="eyebrow">ENVÍOS A TODO EL PAÍS</span>
-          <h2>Tu pedido llega por<br><em>Correo Argentino.</em></h2>
+          <h2>Tu pedido llega por<br><em>el transporte que elijas.</em></h2>
           <p>Calculá un estimado según tu código postal y zona. El costo final se confirma al coordinar el pedido.</p>
           <form class="shipping-form" id="shipping-form">
             <div class="shipping-fields">
@@ -185,16 +190,24 @@
                 <label for="shipping-region">Zona de destino</label>
                 <select id="shipping-region" name="region" required>
                   <option value="">Seleccioná una zona</option>
-                  <option value="patagonia">Patagonia</option>
-                  <option value="buenos-aires">CABA / Buenos Aires</option>
-                  <option value="resto">Resto del país</option>
+                  <option value="jujuy">Norte (referencia: Jujuy)</option>
+                  <option value="buenos-aires">CABA (referencia: CP 1000)</option>
+                  <option value="cordoba">Centro / resto (referencia: Córdoba)</option>
+                  <option value="patagonia">Patagonia (referencia: Bariloche)</option>
+                </select>
+              </div>
+              <div class="shipping-field">
+                <label for="shipping-carrier">Empresa de envío</label>
+                <select id="shipping-carrier" name="carrier" required>
+                  <option value="correo-argentino">Correo Argentino</option>
+                  <option value="via-cargo">Vía Cargo</option>
                 </select>
               </div>
             </div>
             <button class="button button-dark" type="submit">Calcular envío</button>
           </form>
           <div class="shipping-result" id="shipping-result" aria-live="polite" hidden></div>
-          <small class="shipping-disclaimer">Importes orientativos; no son una cotización oficial en línea de Correo Argentino.</small>
+          <small class="shipping-disclaimer">El peso se estima con los productos del carrito y se usa el siguiente tramo cotizado disponible. Vía Cargo está cotizado entre agencias con origen en Junín de los Andes; los valores son informativos y pueden variar según el paquete real.</small>
         </div>
         <div class="shipping-illustration" aria-hidden="true">
           <img src="assets/carrito.png" alt="">
@@ -282,7 +295,7 @@
         <small class="checkout-data-note">Si pagás en línea, estos datos se envían a Mercado Pago para preparar el pago y coordinar la entrega. La página no los guarda.</small>
       </div>
       <div class="checkout-shipping-fields">
-        <p>Completá el código postal y la zona para sumar el envío estimado:</p>
+        <p>Completá el código postal y la zona. El peso estimado se calcula automáticamente según los productos del carrito:</p>
         <div class="checkout-shipping-grid">
           <div class="shipping-field">
             <label for="checkout-postal-code">Código postal</label>
@@ -293,9 +306,18 @@
             <label for="checkout-region">Zona de destino</label>
             <select id="checkout-region">
               <option value="">Seleccioná una zona</option>
-              <option value="patagonia">Patagonia</option>
-              <option value="buenos-aires">CABA / Buenos Aires</option>
-              <option value="resto">Resto del país</option>
+              <option value="jujuy">Norte (referencia: Jujuy)</option>
+              <option value="buenos-aires">CABA (referencia: CP 1000)</option>
+              <option value="cordoba">Centro / resto (referencia: Córdoba)</option>
+              <option value="patagonia">Patagonia (referencia: Bariloche)</option>
+            </select>
+          </div>
+          <div class="shipping-field">
+            <label for="checkout-carrier">Empresa de envío</label>
+            <select id="checkout-carrier">
+              <option value="">Seleccioná una empresa</option>
+              <option value="correo-argentino">Correo Argentino</option>
+              <option value="via-cargo">Vía Cargo</option>
             </select>
           </div>
         </div>
@@ -303,10 +325,11 @@
       </div>
       <div class="checkout-totals">
         <p><span>Subtotal de productos</span><strong id="checkout-subtotal">$0</strong></p>
+        <p><span>Peso estimado del pedido</span><strong id="checkout-package-weight">Sin productos</strong></p>
         <p><span>Envío estimado</span><strong id="checkout-shipping-cost">Ingresá destino</strong></p>
         <p class="checkout-total"><span>Total estimado</span><strong id="checkout-total">Ingresá destino</strong></p>
       </div>
-      <p class="checkout-disclaimer">El envío se cobra con el valor estimado para la zona elegida. Confirmaremos el detalle de entrega después del pago.</p>
+      <p class="checkout-disclaimer">El peso se estima como 1 kg por cada miel de 500 g, 2 kg por cada miel de 1.000 g y 0,75 kg por cada hidromiel. Se usa el siguiente tramo cotizado disponible. Vía Cargo se estimó entre agencias, con salida desde Junín de los Andes; su cotización oficial advierte que el valor final puede variar por el peso y las medidas reales. Los paquetes de más de 10 kg se coordinan por mensaje.</p>
       <p class="checkout-payment-status" id="checkout-payment-status" aria-live="polite" hidden></p>
       <button class="button checkout-payment" id="checkout-payment" type="button">Pagar con Mercado Pago</button>
       <p class="checkout-channel-prompt">¿Preferís coordinar el pedido por mensaje?</p>

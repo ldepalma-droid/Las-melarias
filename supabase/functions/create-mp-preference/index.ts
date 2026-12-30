@@ -5,19 +5,54 @@ const allowedOrigins = new Set([
 ]);
 
 const products = new Map([
-  ["hidromiel-frambuesa", { title: "Hidromiel de frambuesa - 250 ml", price: 10000 }],
-  ["hidromiel-naranja", { title: "Hidromiel de naranja - 250 ml", price: 10000 }],
-  ["hidromiel-cereza", { title: "Hidromiel de cereza - 250 ml", price: 10000 }],
-  ["miel-natural-500g", { title: "Miel natural de 500 g", price: 10000 }],
-  ["miel-frutos-secos-500g", { title: "Miel con frutos secos de 500 g", price: 12000 }],
+  ["hidromiel-frambuesa", { title: "Hidromiel de frambuesa - 250 ml", price: 10000, shippingWeightKg: 0.75 }],
+  ["hidromiel-naranja", { title: "Hidromiel de naranja - 250 ml", price: 10000, shippingWeightKg: 0.75 }],
+  ["hidromiel-cereza", { title: "Hidromiel de cereza - 250 ml", price: 10000, shippingWeightKg: 0.75 }],
+  ["miel-natural-500g", { title: "Miel natural de 500 g", price: 10000, shippingWeightKg: 1 }],
+  ["miel-frutos-secos-500g", { title: "Miel con frutos secos de 500 g", price: 12000, shippingWeightKg: 1 }],
 ]);
 
-const shippingRates = new Map([
-  ["patagonia", { title: "Patagonia", price: 8500 }],
-  ["buenos-aires", { title: "CABA / Buenos Aires", price: 9500 }],
-  ["resto", { title: "Resto del país", price: 11500 }],
+const shippingRates = new Map<
+  string,
+  Map<string, { title: string; prices: Record<number, number> }>
+>([
+  ["correo-argentino", new Map([
+    ["jujuy", {
+      title: "Norte (referencia: Jujuy)",
+      prices: { 1: 9800, 3: 12000, 5: 21100, 7: 32600, 10: 32600 },
+    }],
+    ["buenos-aires", {
+      title: "CABA (referencia: CP 1000)",
+      prices: { 1: 9100, 3: 10500, 5: 17900, 7: 27100, 10: 27100 },
+    }],
+    ["cordoba", {
+      title: "Centro / resto (referencia: Córdoba)",
+      prices: { 1: 9100, 3: 10500, 5: 17900, 7: 27100, 10: 27100 },
+    }],
+    ["patagonia", {
+      title: "Patagonia (referencia: Bariloche)",
+      prices: { 1: 8400, 3: 9300, 5: 15000, 7: 22700, 10: 22700 },
+    }],
+  ])],
+  ["via-cargo", new Map([
+    ["jujuy", {
+      title: "Norte (referencia: Jujuy)",
+      prices: { 1: 21000, 3: 21000, 5: 21000, 7: 25000, 10: 25000 },
+    }],
+    ["buenos-aires", {
+      title: "CABA (referencia: CP 1000)",
+      prices: { 1: 22000, 4: 22000, 5: 22000, 7: 24000, 10: 24000 },
+    }],
+    ["cordoba", {
+      title: "Centro / resto (referencia: Córdoba)",
+      prices: { 1: 21000, 4: 21000, 5: 21000, 7: 25000, 10: 25000 },
+    }],
+    ["patagonia", {
+      title: "Patagonia (referencia: Bariloche)",
+      prices: { 1: 26000, 4: 26000, 5: 26000, 7: 33000, 10: 33000 },
+    }],
+  ])],
 ]);
-
 const siteUrl = "https://ldepalma-droid.github.io/Las-melarias/";
 const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -90,8 +125,10 @@ Deno.serve(async (request) => {
   const province = readText(customer.province, 100);
   const postalCode = readText(shipping.postalCode, 8)?.toUpperCase();
   const regionId = readText(shipping.region, 30);
+  const carrierId = readText(shipping.carrier, 30);
   const phoneDigits = phone?.replace(/\D/g, "");
-  const shippingRate = regionId ? shippingRates.get(regionId) : undefined;
+  const carrierRates = carrierId ? shippingRates.get(carrierId) : undefined;
+  const shippingZone = carrierRates && regionId ? carrierRates.get(regionId) : undefined;
 
   if (
     !name || name.length < 2
@@ -100,7 +137,8 @@ Deno.serve(async (request) => {
     || !locality || locality.length < 2
     || !province || province.length < 2
     || !postalCode || !/^([A-Z]\d{4}[A-Z]{3}|\d{4})$/.test(postalCode)
-    || !shippingRate
+    || !carrierRates
+    || !shippingZone
   ) {
     return jsonResponse({ error: "Revisá los datos de contacto y entrega." }, 400, origin);
   }
@@ -129,6 +167,24 @@ Deno.serve(async (request) => {
     quantities.set(rawItem.id, totalQuantity);
   }
 
+  const packageWeightKg = [...quantities.entries()].reduce((total, [id, quantity]) => (
+    total + (products.get(id)?.shippingWeightKg ?? 0) * quantity
+  ), 0);
+  const rateWeightKg = Object.keys(shippingZone.prices)
+    .map(Number)
+    .sort((a, b) => a - b)
+    .find((tier) => tier >= packageWeightKg);
+  if (!rateWeightKg || packageWeightKg > 10) {
+    return jsonResponse({
+      error: "El pedido supera los 10 kg cotizados. Coordiná el costo del envío por mensaje antes de pagar.",
+    }, 400, origin);
+  }
+  const shippingPrice = shippingZone.prices[rateWeightKg];
+  if (typeof shippingPrice !== "number") {
+    console.error("No shipping rate exists for the validated zone and weight tier.");
+    return jsonResponse({ error: "No pudimos validar la tarifa de envío." }, 500, origin);
+  }
+
   const items: Array<{
     id: string;
     title: string;
@@ -153,10 +209,10 @@ Deno.serve(async (request) => {
   }
   items.push({
     id: "estimated-shipping",
-    title: `Envío estimado - ${shippingRate.title}`,
+    title: `Envío estimado por ${carrierId === "via-cargo" ? "Vía Cargo" : "Correo Argentino"} - ${shippingZone.title} (${rateWeightKg} kg)`,
     quantity: 1,
     currency_id: "ARS",
-    unit_price: shippingRate.price,
+    unit_price: shippingPrice,
   });
 
   const nameParts = name.split(/\s+/);
@@ -189,7 +245,10 @@ Deno.serve(async (request) => {
       delivery_locality: locality,
       delivery_province: province,
       delivery_postal_code: postalCode,
-      shipping_region: shippingRate.title,
+      shipping_region: shippingZone.title,
+      shipping_carrier: carrierId === "via-cargo" ? "Vía Cargo" : "Correo Argentino",
+      shipping_package_weight_kg: packageWeightKg,
+      shipping_rate_weight_kg: rateWeightKg,
     },
   };
 

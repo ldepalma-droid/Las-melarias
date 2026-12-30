@@ -20,9 +20,22 @@ document.querySelectorAll(".navbar a").forEach((link) => {
 const shippingForm = document.getElementById("shipping-form");
 const shippingResult = document.getElementById("shipping-result");
 const shippingRates = {
-  patagonia: 8500,
-  "buenos-aires": 9500,
-  resto: 11500,
+  "correo-argentino": {
+    jujuy: { 1: 9800, 3: 12000, 5: 21100, 7: 32600, 10: 32600 },
+    "buenos-aires": { 1: 9100, 3: 10500, 5: 17900, 7: 27100, 10: 27100 },
+    cordoba: { 1: 9100, 3: 10500, 5: 17900, 7: 27100, 10: 27100 },
+    patagonia: { 1: 8400, 3: 9300, 5: 15000, 7: 22700, 10: 22700 },
+  },
+  "via-cargo": {
+    jujuy: { 1: 21000, 3: 21000, 5: 21000, 7: 25000, 10: 25000 },
+    "buenos-aires": { 1: 22000, 4: 22000, 5: 22000, 7: 24000, 10: 24000 },
+    cordoba: { 1: 21000, 4: 21000, 5: 21000, 7: 25000, 10: 25000 },
+    patagonia: { 1: 26000, 4: 26000, 5: 26000, 7: 33000, 10: 33000 },
+  },
+};
+const shippingCarriers = {
+  "correo-argentino": "Correo Argentino",
+  "via-cargo": "Vía Cargo",
 };
 
 shippingForm.addEventListener("submit", (event) => {
@@ -31,8 +44,10 @@ shippingForm.addEventListener("submit", (event) => {
   const formData = new FormData(shippingForm);
   const postalCode = String(formData.get("postalCode") ?? "").trim().toUpperCase();
   const region = String(formData.get("region") ?? "");
+  const carrier = String(formData.get("carrier") ?? "");
   const validPostalCode = /^([A-Z]\d{4}[A-Z]{3}|\d{4})$/.test(postalCode);
-  const rate = shippingRates[region];
+  const weightKg = getCartWeight();
+  const quote = getShippingQuote(carrier, region, weightKg);
   shippingResult.hidden = false;
 
   if (!validPostalCode) {
@@ -40,8 +55,31 @@ shippingForm.addEventListener("submit", (event) => {
     return;
   }
 
-  if (!rate) {
+  if (!region) {
     shippingResult.textContent = "Seleccioná una zona de destino para calcular el envío.";
+    return;
+  }
+
+  if (!shippingCarriers[carrier]) {
+    shippingResult.textContent = "Seleccioná una empresa de envío.";
+    return;
+  }
+
+  if (weightKg === 0) {
+    shippingResult.textContent = "Agregá productos al carrito para estimar el peso y el costo del envío.";
+    return;
+  }
+
+  if (!quote) {
+    const message = document.createElement("strong");
+    message.textContent = weightKg > 10
+      ? `Envío a ${postalCode}: peso estimado ${formatShippingWeight(weightKg)} kg`
+      : `Vía Cargo a ${postalCode}: cotización a confirmar`;
+    const note = document.createElement("small");
+    note.textContent = weightKg > 10
+      ? "El carrito supera los 10 kg cotizados. Coordiná el costo del envío por mensaje."
+      : `El peso estimado es ${formatShippingWeight(weightKg)} kg. El precio se coordina antes de confirmar el pedido.`;
+    shippingResult.replaceChildren(message, note);
     return;
   }
 
@@ -49,11 +87,11 @@ shippingForm.addEventListener("submit", (event) => {
     style: "currency",
     currency: "ARS",
     maximumFractionDigits: 0,
-  }).format(rate);
+  }).format(quote.price);
   const estimate = document.createElement("strong");
-  estimate.textContent = `Envío estimado a ${postalCode}: ${amount}`;
+  estimate.textContent = `Envío estimado por ${shippingCarriers[carrier]} a ${postalCode}: ${amount}`;
   const note = document.createElement("small");
-  note.textContent = "Se confirma al coordinar el pedido.";
+  note.textContent = `Peso estimado: ${formatShippingWeight(weightKg)} kg. Precio calculado con el tramo de ${quote.rateWeightKg} kg; se confirma al coordinar el pedido.`;
   shippingResult.replaceChildren(estimate, note);
 });
 
@@ -68,6 +106,7 @@ const products = new Map(productCards.map((card) => {
     category: card.querySelector(".product-type").textContent.trim(),
     detail: card.querySelector(".product-info p").textContent.trim(),
     price: Number(card.dataset.price),
+    shippingWeightKg: Number(card.dataset.shippingWeightKg),
     image: image.getAttribute("src"),
     imageAlt: image.alt,
   }];
@@ -95,6 +134,8 @@ const checkoutCustomerProvince = document.getElementById("checkout-customer-prov
 const checkoutCustomerError = document.getElementById("checkout-customer-error");
 const checkoutPostalCode = document.getElementById("checkout-postal-code");
 const checkoutRegion = document.getElementById("checkout-region");
+const checkoutCarrier = document.getElementById("checkout-carrier");
+const checkoutPackageWeight = document.getElementById("checkout-package-weight");
 const checkoutShippingCost = document.getElementById("checkout-shipping-cost");
 const checkoutTotal = document.getElementById("checkout-total");
 const checkoutShippingError = document.getElementById("checkout-shipping-error");
@@ -228,19 +269,54 @@ function getSubtotal() {
   ), 0);
 }
 
+function getCartWeight() {
+  return Object.entries(cart).reduce((total, [id, quantity]) => (
+    total + (products.get(id)?.shippingWeightKg ?? 0) * quantity
+  ), 0);
+}
+
+function formatShippingWeight(weightKg) {
+  return Number(weightKg.toFixed(2)).toString();
+}
+
+function getShippingQuote(carrier, region, weightKg) {
+  if (weightKg <= 0 || weightKg > 10) return null;
+  const regionRates = shippingRates[carrier]?.[region];
+  if (!regionRates) return null;
+
+  const rateWeightKg = Object.keys(regionRates)
+    .map(Number)
+    .sort((a, b) => a - b)
+    .find((tier) => tier >= weightKg);
+  if (!rateWeightKg) return null;
+  const price = regionRates[rateWeightKg];
+  if (typeof price !== "number") return null;
+
+  return {
+    rateWeightKg,
+    price,
+  };
+}
+
 function getSelectedShipping() {
   const postalCode = checkoutPostalCode.value.trim().toUpperCase();
   const region = checkoutRegion.value;
+  const carrier = checkoutCarrier.value;
   const validPostalCode = /^([A-Z]\d{4}[A-Z]{3}|\d{4})$/.test(postalCode);
-  const cost = shippingRates[region];
+  const weightKg = getCartWeight();
+  const quote = getShippingQuote(carrier, region, weightKg);
 
-  if (!validPostalCode || !cost) return null;
+  if (!validPostalCode || !region || !shippingCarriers[carrier]) return null;
 
   return {
     postalCode,
     region,
     regionName: checkoutRegion.selectedOptions[0].textContent,
-    cost,
+    carrier,
+    carrierName: shippingCarriers[carrier],
+    weightKg,
+    rateWeightKg: quote?.rateWeightKg ?? null,
+    cost: quote?.price ?? null,
   };
 }
 
@@ -276,7 +352,9 @@ function getCheckoutValidationError() {
   if (!/^([A-Z]\d{4}[A-Z]{3}|\d{4})$/.test(checkoutPostalCode.value.trim().toUpperCase())) {
     return "Ingresá un código postal válido (4 dígitos o formato CPA).";
   }
-  if (!shippingRates[checkoutRegion.value]) return "Seleccioná una zona de destino.";
+  if (!checkoutRegion.value) return "Seleccioná una zona de destino.";
+  if (!shippingCarriers[checkoutCarrier.value]) return "Seleccioná una empresa de envío.";
+  if (getCartWeight() === 0) return "Agregá productos al carrito para calcular el peso del envío.";
   return "";
 }
 
@@ -288,7 +366,9 @@ function showCheckoutValidationError(message) {
     ? checkoutPostalCode
     : message.includes("zona de destino")
       ? checkoutRegion
-      : checkoutView.querySelector(":invalid");
+      : message.includes("empresa de envío")
+        ? checkoutCarrier
+        : checkoutView.querySelector(":invalid");
   (invalidField || checkoutPostalCode).focus();
 }
 
@@ -320,6 +400,12 @@ async function startMercadoPagoCheckout() {
     return;
   }
 
+  if (shipping.cost === null) {
+    checkoutPaymentStatus.hidden = false;
+    checkoutPaymentStatus.textContent = "El carrito supera los 10 kg cotizados. Coordiná el costo del envío por mensaje antes de pagar.";
+    return;
+  }
+
   checkoutPayment.disabled = true;
   checkoutPaymentStatus.hidden = false;
   checkoutPaymentStatus.textContent = "Conectando con Mercado Pago…";
@@ -337,7 +423,12 @@ async function startMercadoPagoCheckout() {
         },
         body: JSON.stringify({
           items: Object.entries(cart).map(([id, quantity]) => ({ id, quantity })),
-          shipping: { postalCode: shipping.postalCode, region: checkoutRegion.value },
+          shipping: {
+            postalCode: shipping.postalCode,
+            region: checkoutRegion.value,
+            carrier: shipping.carrier,
+            weightKg: shipping.weightKg,
+          },
           customer,
         }),
       }
@@ -401,9 +492,16 @@ function buildOrderMessage() {
     "",
     `Subtotal de productos: ${currency.format(getSubtotal())}`,
     ...(shipping ? [
-      `Envío estimado (${shipping.regionName}, CP ${shipping.postalCode}): ${currency.format(shipping.cost)}`,
-      `Total estimado: ${currency.format(getSubtotal() + shipping.cost)}`,
-      "Entiendo que el importe final se confirma al coordinar el pedido.",
+      `Peso estimado del pedido: ${formatShippingWeight(shipping.weightKg)} kg`,
+      `Envío por ${shipping.carrierName} (${shipping.regionName}, CP ${shipping.postalCode}): ${
+        shipping.cost === null ? "a cotizar al coordinar" : `${currency.format(shipping.cost)} (tramo ${shipping.rateWeightKg} kg)`
+      }`,
+      ...(shipping.cost === null
+        ? ["¿Me pasarías el costo del envío según el peso del pedido?"]
+        : [
+          `Total estimado: ${currency.format(getSubtotal() + shipping.cost)}`,
+          "Entiendo que el importe final se confirma al coordinar el pedido.",
+        ]),
     ] : ["¿Me pasarías el costo del envío a mi localidad?"]),
   ].join("\n");
 }
@@ -509,6 +607,7 @@ function renderCart() {
   const itemCount = getItemCount();
   const subtotal = currency.format(getSubtotal());
   const shipping = getSelectedShipping();
+  const packageWeightKg = getCartWeight();
 
   document.getElementById("cart-count").textContent = itemCount;
   cartTrigger.setAttribute("aria-label", `Abrir carrito, ${itemCount} ${itemCount === 1 ? "producto" : "productos"}`);
@@ -516,9 +615,18 @@ function renderCart() {
   document.getElementById("go-to-checkout").disabled = entries.length === 0;
   document.getElementById("cart-subtotal").textContent = subtotal;
   document.getElementById("checkout-subtotal").textContent = subtotal;
-  checkoutShippingCost.textContent = shipping ? currency.format(shipping.cost) : "Ingresá destino";
+  checkoutPackageWeight.textContent = packageWeightKg > 0
+    ? `${formatShippingWeight(packageWeightKg)} kg`
+    : "Sin productos";
+  checkoutShippingCost.textContent = !shipping
+    ? "Ingresá destino"
+    : shipping.cost === null
+      ? "A confirmar"
+      : `${currency.format(shipping.cost)} (tramo ${shipping.rateWeightKg} kg)`;
   checkoutTotal.textContent = shipping
-    ? currency.format(getSubtotal() + shipping.cost)
+    ? shipping.cost === null
+      ? "A confirmar"
+      : currency.format(getSubtotal() + shipping.cost)
     : "Ingresá destino";
   checkoutContact.setAttribute("aria-disabled", "false");
   checkoutWhatsapp.setAttribute("aria-disabled", "false");
@@ -576,6 +684,7 @@ document.getElementById("go-to-checkout").addEventListener("click", () => {
   if (!checkoutPostalCode.value && !checkoutRegion.value) {
     checkoutPostalCode.value = document.getElementById("shipping-postal-code").value.trim();
     checkoutRegion.value = document.getElementById("shipping-region").value;
+    checkoutCarrier.value = document.getElementById("shipping-carrier").value;
   }
   checkoutShippingError.textContent = "";
   renderCart();
