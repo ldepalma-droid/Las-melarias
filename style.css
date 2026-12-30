@@ -133,7 +133,7 @@ body {
 }
 
 .header {
-  background: rgba(255, 253, 248, .95);
+  background: #f6de60;
   backdrop-filter: blur(12px);
 }
 
@@ -147,11 +147,9 @@ body {
 }
 
 .brand-logo {
-  width: 54px;
-  height: 54px;
+  width: 68px;
+  height: 68px;
   object-fit: cover;
-  border-radius: 50%;
-  background: white;
 }
 
 .navbar a {
@@ -320,8 +318,8 @@ button:focus-visible {
 
 @media (max-width: 650px) {
   .brand-logo {
-    width: 46px;
-    height: 46px;
+    width: 58px;
+    height: 58px;
   }
 
   .hero::before {
