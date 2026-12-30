@@ -1,5 +1,6 @@
 const allowedOrigins = new Set([
   "https://ldepalma-droid.github.io",
+  "https://lasmelarias.netlify.app",
   "http://localhost:4173",
   "http://127.0.0.1:4173",
 ]);
@@ -53,7 +54,7 @@ const shippingRates = new Map<
     }],
   ])],
 ]);
-const siteUrl = "https://ldepalma-droid.github.io/Las-melarias/";
+const siteUrl = "https://lasmelarias.netlify.app/";
 const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",

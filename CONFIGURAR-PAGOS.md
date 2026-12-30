@@ -20,7 +20,7 @@ La función `create-mp-preference` debe estar desplegada en el proyecto `hmzwbdt
 
 Probá el checkout con un usuario y medio de pago de prueba siguiendo las instrucciones oficiales de Mercado Pago. Confirmá que la preferencia incluya productos y envío estimado, que el checkout abra en modo prueba y que la vuelta al sitio muestre el resultado.
 
-Publicá juntos `index.html`, `script.js` y `style.css` en GitHub Pages. `supabase-config.js` también debe estar disponible junto a esos archivos para que el sitio pueda invocar la función.
+Publicá juntos `index.html`, `script.js`, `style.css` y `supabase-config.js` en GitHub Pages o Netlify para que el sitio pueda invocar la función. Si cambiás el dominio, agregá su origen a `allowedOrigins` y actualizá `siteUrl` en `supabase/functions/create-mp-preference/index.ts`; después, volvé a desplegar la función.
 
 ## 4. Pasar a producción
 
