@@ -507,7 +507,7 @@ function buildOrderMessage() {
 }
 
 function buildWhatsappUrl() {
-  const phone = "5491153880618";
+  const phone = "5492944108036";
   return `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(buildOrderMessage())}`;
 }
 
@@ -634,7 +634,7 @@ function renderCart() {
   checkoutWhatsapp.tabIndex = 0;
   checkoutWhatsapp.href = entries.length > 0
     ? buildWhatsappUrl()
-    : "https://api.whatsapp.com/send?phone=5491153880618";
+    : "https://api.whatsapp.com/send?phone=5492944108036";
   cartItems.replaceChildren(...entries.map(([id, quantity]) => createCartItem(id, quantity, true)));
   checkoutItems.replaceChildren(...entries.map(([id, quantity]) => createCartItem(id, quantity, false)));
 }
