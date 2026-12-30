@@ -980,11 +980,40 @@ button:focus-visible {
   line-height: 1.5;
 }
 
-.shipping-illustration img {
+.shipping-illustration svg {
   display: block;
   width: 100%;
   height: auto;
-  mix-blend-mode: multiply;
+}
+
+.shipping-cart-outline,
+.shipping-cart-detail {
+  fill: none;
+  stroke: var(--forest);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.shipping-cart-outline {
+  stroke-width: 9;
+}
+
+.shipping-cart-detail {
+  stroke: #b68b36;
+  stroke-width: 5;
+}
+
+.shipping-cart-wheel {
+  fill: #fff8e6;
+  stroke: var(--forest);
+  stroke-width: 8;
+}
+
+.shipping-cart-spark {
+  fill: none;
+  stroke: #b68b36;
+  stroke-linecap: round;
+  stroke-width: 7;
 }
 
 @media (max-width: 850px) {
