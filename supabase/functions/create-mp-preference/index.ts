@@ -241,6 +241,7 @@ Deno.serve(async (request) => {
     auto_return: "approved",
     statement_descriptor: "LAS MELARIAS",
     metadata: {
+      customer_name: name,
       customer_phone: phoneDigits,
       delivery_address: address,
       delivery_locality: locality,

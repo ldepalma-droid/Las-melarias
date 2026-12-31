@@ -2,6 +2,8 @@
 
 El checkout usa Mercado Pago Checkout Pro. La página envía al backend solo los productos, el destino, la empresa de envío seleccionada y los datos de entrega. Supabase valida productos, precios y envío, y crea la preferencia con el Access Token privado. El cliente completa su email y paga en Mercado Pago; el estado final se revisa manualmente en la cuenta vendedora antes de preparar el pedido.
 
+La función `mp-payment-notifications` puede enviar un email a `lasmelarias@gmail.com` cuando Mercado Pago confirma un pago aprobado. El aviso incluye los artículos, el importe acreditado y los datos de entrega. Los pagos pendientes o rechazados no generan email.
+
 ## 1. Crear la aplicación vendedora
 
 1. Iniciá sesión o creá una cuenta de vendedor en [Mercado Pago](https://www.mercadopago.com.ar/).
@@ -22,7 +24,28 @@ Probá el checkout con un usuario y medio de pago de prueba siguiendo las instru
 
 Publicá juntos `index.html`, `script.js`, `style.css` y `supabase-config.js` en GitHub Pages o Netlify para que el sitio pueda invocar la función. Si cambiás el dominio, agregá su origen a `allowedOrigins` y actualizá `siteUrl` en `supabase/functions/create-mp-preference/index.ts`; después, volvé a desplegar la función.
 
-## 4. Pasar a producción
+## 4. Avisos de pagos aprobados por email
+
+1. En Brevo, creá una cuenta y verificá `lasmelarias@gmail.com` como remitente. Creá una API key transaccional y guardala; no la publiques ni la compartas.
+2. En **Supabase → Edge Functions → Secrets**, guardá estos secretos:
+   - `BREVO_API_KEY`: la API key transaccional de Brevo.
+   - `BREVO_SENDER_EMAIL`: `lasmelarias@gmail.com` (tiene que estar verificado en Brevo).
+   - `MP_PAYMENT_NOTIFICATION_EMAIL`: `lasmelarias@gmail.com`.
+   - `MERCADOPAGO_ACCESS_TOKEN`: el Access Token que corresponde al modo de prueba o producción.
+3. Aplicá la migración `supabase/migrations/20261230010000_mp_payment_email_notifications.sql` en **Supabase → SQL Editor**.
+4. Desplegá las dos funciones:
+   ```bash
+   npx supabase functions deploy create-mp-preference --project-ref hmzwbdtltjhwdeewsdsu
+   ```
+   ```bash
+   npx supabase functions deploy mp-payment-notifications --project-ref hmzwbdtltjhwdeewsdsu
+   ```
+5. En [Mercado Pago Developers](https://www.mercadopago.com.ar/developers/panel), abrí tu aplicación → **Webhooks → Configurar notificaciones**. Como URL de prueba, cargá `https://hmzwbdtltjhwdeewsdsu.supabase.co/functions/v1/mp-payment-notifications`; activá el evento **Pagos** y guardá. Copiá la firma secreta generada a `MERCADOPAGO_WEBHOOK_SECRET` en Supabase.
+6. Probá un pago con credenciales de prueba y confirmá que llegue el aviso. Al pasar a producción, configurá también la URL de producción/evento **Pagos** en Mercado Pago y actualizá los secretos al Access Token y firma correspondientes.
+
+El webhook valida la firma y consulta el pago directamente en Mercado Pago antes de enviar el correo. Si Mercado Pago reintenta una notificación, el mismo pago no debería generar un segundo aviso. El correo es una ayuda operativa; verificá igualmente el estado en la cuenta vendedora antes de preparar el pedido.
+
+## 5. Pasar a producción
 
 Cuando la cuenta y la aplicación estén habilitadas para cobrar, cambiá `MERCADOPAGO_ACCESS_TOKEN` por el token de producción en **Supabase → Edge Functions → Secrets** y probá una compra real de bajo importe. Los pagos aprobados deben verificarse en el panel de Mercado Pago antes de preparar el pedido. La página no confirma pagos por su cuenta.
 
